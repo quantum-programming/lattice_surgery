@@ -148,25 +148,22 @@ class ScheduleResultBase {
   }
 
   int64_t compute_circuit_volume() const {
-    // Initialize with the pillars' volume
-    int64_t circuit_volume = total_time * prob.data_qubits.size();
+    // Data volume
+    int64_t circuit_volume =
+        int64_t(total_time) * int64_t(prob.data_qubits.size());
 
     for (int index = 0; index < int(prob.instructions.size()); index++) {
+      const auto& inst = prob.instructions[index];
       const auto& path = surgery_paths[index];
+      const bool is_magic = (inst.targetIds.front() == -1);
 
-      if (path.length() >= 2) {  // General case
-        // Add routing volume of the ancillary qubits
+      // Bus volume
+      if (path.length() >= 2) {
         circuit_volume += path.length() - 2;
-      } else if (path.length() == 1) {  // Magic ops. when #MSFs are infinite
-        // Consider the MSF volume
-        circuit_volume += 1;
-      } else {  // Paths cannot be empty.
-        assert(false);
       }
-
-      auto gate = prob.instructions[index].gate;
-      if (gate == "MAGIC_MZZ" || gate == "MAGIC_MOVE") {
-        circuit_volume += prob.magic_prep_time;
+      // Magic volume
+      if (is_magic && path.length() >= 2) {
+        circuit_volume += prob.magic_prep_time + 1;
       }
     }
 
@@ -374,27 +371,32 @@ class MultiTimeSliceMultiBodyScheduleResult {
 
   int64_t compute_circuit_volume() const {
     assert(surgery_routes.size() == prob.instructions.size());
+
+    // Data volume
     int64_t circuit_volume =
         int64_t(total_time) * int64_t(prob.data_qubits.size());
-    for (const auto& inst : prob.instructions) {
-      const auto voxel_count = int64_t(voxels_at(inst.instId).size());
-      const auto operand_count = int64_t(inst.targetIds.size());
-      const auto* tree =
-          std::get_if<MultiTimeSliceSurgeryTree>(&surgery_routes[inst.instId]);
+
+    for (int index = 0; index < int(prob.instructions.size()); index++) {
+      const auto& inst = prob.instructions[index];
+      const bool is_magic = (inst.targetIds.front() == -1);
+
+      const int64_t voxel_count = voxels_at(index).size();
+      const int64_t operand_count = inst.targetIds.size();
+      const auto* tree_ptr =
+          std::get_if<MultiTimeSliceSurgeryTree>(&surgery_routes[index]);
       const int64_t placed_operands =
-          tree ? int64_t(tree->leaves.size())
-               : std::min(voxel_count, operand_count);
+          tree_ptr ? int64_t(tree_ptr->leaves.size())
+                   : std::min(voxel_count, operand_count);
+
       assert(placed_operands <= voxel_count);
       assert(placed_operands <= operand_count);
+
+      // Bus volume
       circuit_volume += int64_t(voxel_count - placed_operands);
-      if (placed_operands < operand_count) {
-        assert(inst.targetIds.front() == -1 &&
-               placed_operands + 1 == operand_count);
-        // Count the virtual factory voxel when no physical factory was placed.
-        circuit_volume++;
-      }
-      if (inst.targetIds.front() == -1) {
-        circuit_volume += prob.magic_prep_time;
+
+      // Magic volume
+      if (is_magic && (placed_operands == operand_count)) {
+        circuit_volume += prob.magic_prep_time + 1;
       }
     }
     return circuit_volume;
