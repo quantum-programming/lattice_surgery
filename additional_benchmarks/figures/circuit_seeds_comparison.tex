@@ -3,16 +3,18 @@
     \centering
     \setlength{\tabcolsep}{10pt}
     \caption{Results over 8 paired circuit-generation seeds, reported as mean $\pm$ sample standard deviation.
+    Parenthetical percentages are normalized to the TopoLS mean within each circuit family.
     Total execution time is reported in code beats by each compiler. Occupied volume is measured from the exported TQEC BlockGraph.}
     \label{tab:topols_circuit_seeds}
-    \begin{tabular}{llrrr}
+    \begin{tabular}{lclrr}
         \toprule
-        Circuit & Method & $n$ & Total execution time & Occupied volume \\
+        \multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{$n$} & \multicolumn{1}{c}{Method} & \multicolumn{1}{c}{Total execution time} & \multicolumn{1}{c}{Occupied volume} \\
         \midrule
-        Max-parallel & Double-slice & 8 & $11.4 \pm 0.9$ & $265.1 \pm 15.1$ \\
-        Max-parallel & TopoLS & 8 & $22.2 \pm 3.7$ & $500.1 \pm 44.1$ \\
-        Min-parallel & Double-slice & 8 & $14.0 \pm 1.1$ & $282.6 \pm 15.1$ \\
-        Min-parallel & TopoLS & 8 & $21.4 \pm 3.4$ & $467.2 \pm 56.2$ \\
+        \multirow{2}{*}{Max-parallel} & \multirow{2}{*}{8} & TopoLS & $22.2 \pm 3.7\quad(100.0\%)$ & $500.1 \pm 44.1\quad(100.0\%)$ \\
+         & & Double-slice & $11.4 \pm 0.9\quad(\phantom{0}51.1\%)$ & $265.1 \pm 15.1\quad(\phantom{0}53.0\%)$ \\
+        \cmidrule(lr){1-5}
+        \multirow{2}{*}{Min-parallel} & \multirow{2}{*}{8} & TopoLS & $21.4 \pm 3.4\quad(100.0\%)$ & $467.2 \pm 56.2\quad(100.0\%)$ \\
+         & & Double-slice & $14.0 \pm 1.1\quad(\phantom{0}65.5\%)$ & $282.6 \pm 15.1\quad(\phantom{0}60.5\%)$ \\
         \bottomrule
     \end{tabular}
 \end{table*}

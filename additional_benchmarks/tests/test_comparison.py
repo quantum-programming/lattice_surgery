@@ -13,7 +13,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from comparison_common import (  # pyright: ignore[reportMissingImports]
     FAMILIES, ROOT, SEEDS, check_circuit,
 )
-from analyze_circuit_seeds import pm, summarize  # pyright: ignore[reportMissingImports]
+from analyze_circuit_seeds import (  # pyright: ignore[reportMissingImports]
+    pm_relative, summarize,
+)
 from cnot_semantics import verify_cnot_block_graph  # pyright: ignore[reportMissingImports]
 from schedule_to_zx import build_ours_positioned_zx  # pyright: ignore[reportMissingImports]
 from tqec_interop import (  # pyright: ignore[reportMissingImports]
@@ -82,15 +84,35 @@ class ComparisonTest(unittest.TestCase):
             for row in report["summaries"]
         }
         table = (ROOT / "figures" / "circuit_seeds_comparison.tex").read_text()
+        self.assertIn(r"\begin{tabular}{lclrr}", table)
+        self.assertIn(
+            r"\multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{$n$} & "
+            r"\multicolumn{1}{c}{Method} & "
+            r"\multicolumn{1}{c}{Total execution time} & "
+            r"\multicolumn{1}{c}{Occupied volume}",
+            table,
+        )
         for family, label in (("mqt_max_parallel", "Max-parallel"),
                               ("mqt_min_parallel", "Min-parallel")):
-            for tool, method in (("this_work", "Double-slice"), ("topols", "TopoLS")):
+            baseline = summaries[(family, "topols")]
+            expected_rows = []
+            for tool, method in (("topols", "TopoLS"),
+                                 ("this_work", "Double-slice")):
                 row = summaries[(family, tool)]
-                self.assertIn(
-                    f"{label} & {method} & {row['n']} & "
-                    f"{pm(row['total_execution_time'])} & "
-                    f"{pm(row['tqec_occupied_volume'])}", table,
+                prefix = (
+                    rf"\multirow{{2}}{{*}}{{{label}}} & "
+                    rf"\multirow{{2}}{{*}}{{{row['n']}}} & "
+                    if tool == "topols" else " & & "
                 )
+                expected = (
+                    f"{prefix}{method} & "
+                    f"{pm_relative(row['total_execution_time'], baseline['total_execution_time'])} & "
+                    f"{pm_relative(row['tqec_occupied_volume'], baseline['tqec_occupied_volume'])}"
+                )
+                self.assertIn(expected, table)
+                expected_rows.append(expected)
+            self.assertLess(table.index(expected_rows[0]), table.index(expected_rows[1]))
+        self.assertEqual(table.count(r"\cmidrule(lr){1-5}"), 1)
         prose = (ROOT / "topols_comparison.tex").read_text()
         reductions = [round(summaries[(family, "paired_statistics")][
             "tqec_occupied_volume_reduction_percent"]["mean"]) for family in FAMILIES]

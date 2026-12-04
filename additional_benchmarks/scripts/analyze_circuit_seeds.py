@@ -73,8 +73,13 @@ def summarize(rows: list[dict[str, Any]]) -> tuple[list[int], list[dict[str, Any
     return complete_seeds, summaries
 
 
-def pm(metric: dict[str, float], digits: int = 1) -> str:
-    return f"${metric['mean']:.{digits}f} \\pm {metric['sample_sd']:.{digits}f}$"
+def pm_relative(metric: dict[str, float], baseline: dict[str, float]) -> str:
+    percent = 100 * metric["mean"] / baseline["mean"]
+    percent_padding = r"\phantom{0}" if percent < 100 else ""
+    return (
+        f"${metric['mean']:.1f} \\pm {metric['sample_sd']:.1f}"
+        f"\\quad({percent_padding}{percent:.1f}\\%)$"
+    )
 
 
 def main() -> None:
@@ -99,21 +104,33 @@ def main() -> None:
         r"    \setlength{\tabcolsep}{10pt}",
         r"    \caption{Results over " + str(len(complete_seeds))
         + r" paired circuit-generation seeds, reported as mean $\pm$ sample standard deviation.",
+        r"    Parenthetical percentages are normalized to the TopoLS mean within each circuit family.",
         r"    Total execution time is reported in code beats by each compiler. Occupied volume is measured from the exported TQEC BlockGraph.}",
         r"    \label{tab:topols_circuit_seeds}",
-        r"    \begin{tabular}{llrrr}",
+        r"    \begin{tabular}{lclrr}",
         r"        \toprule",
-        r"        Circuit & Method & $n$ & Total execution time & Occupied volume \\",
+        r"        \multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{$n$} & \multicolumn{1}{c}{Method} & \multicolumn{1}{c}{Total execution time} & \multicolumn{1}{c}{Occupied volume} \\",
         r"        \midrule",
     ]
-    for family, label in (("mqt_max_parallel", "Max-parallel"),
-                          ("mqt_min_parallel", "Min-parallel")):
-        for tool, method in (("this_work", "Double-slice"), ("topols", "TopoLS")):
+    families = (("mqt_max_parallel", "Max-parallel"),
+                ("mqt_min_parallel", "Min-parallel"))
+    for family_index, (family, label) in enumerate(families):
+        baselines = summaries[(family, "topols")]
+        for tool, method in (("topols", "TopoLS"),
+                             ("this_work", "Double-slice")):
             row = summaries[(family, tool)]
+            prefix = (
+                rf"\multirow{{2}}{{*}}{{{label}}} & "
+                rf"\multirow{{2}}{{*}}{{{row['n']}}} & "
+                if tool == "topols" else " & & "
+            )
             lines.append(
-                f"        {label} & {method} & {row['n']} & "
-                f"{pm(row['total_execution_time'])} & "
-                f"{pm(row['tqec_occupied_volume'])}" + r" \\")
+                f"        {prefix}{method} & "
+                f"{pm_relative(row['total_execution_time'], baselines['total_execution_time'])} & "
+                f"{pm_relative(row['tqec_occupied_volume'], baselines['tqec_occupied_volume'])}"
+                + r" \\")
+        if family_index + 1 < len(families):
+            lines.append(r"        \cmidrule(lr){1-5}")
     lines += [r"        \bottomrule", r"    \end{tabular}", r"\end{table*}"]
     destination = ROOT / "figures" / "circuit_seeds_comparison.tex"
     destination.write_text("\n".join(lines) + "\n", newline="\n")

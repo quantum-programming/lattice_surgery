@@ -1,7 +1,7 @@
 """Render the four saved BlockGraphs with TopoLS's upstream Matplotlib renderer.
 
 Run python scripts/render_figures.py in the comparison environment.
-Writes figures/*.png directly. No browser or network connection is needed.
+Writes figures/*.pdf directly. No browser or network connection is needed.
 """
 from pathlib import Path
 from typing import Any
@@ -10,6 +10,7 @@ import warnings
 import matplotlib
 matplotlib.use("Agg")  # Save images without opening interactive windows.
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 from tqec import BlockGraph
 from topols.export.visualize import visualize
 
@@ -52,7 +53,28 @@ for name in ("mqt_max_parallel", "mqt_min_parallel"):
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="FigureCanvasAgg is non-interactive.*")
             visualize(nodes, edges, stem)
-        destination = ROOT / "figures" / f"{stem}.png"
-        plt.gcf().savefig(destination, dpi=300, bbox_inches="tight", pad_inches=0.02)
+        ax = plt.gcf().axes[0]
+        # Thin vector strokes are promoted to visible hairlines by PDF viewers
+        # at small zoom levels and make dense diagrams appear nearly black.
+        for collection in ax.collections:
+            collection.set_edgecolor("none")
+        axis_limits = (ax.get_xlim3d(), ax.get_ylim3d(), ax.get_zlim3d())
+        max_span = max(upper - lower for lower, upper in axis_limits)
+        locator = MaxNLocator(nbins=5 if max_span <= 14 else 7, integer=True)
+        axis_ticks = []
+        for lower, upper in axis_limits:
+            axis_ticks.append([
+                tick for tick in locator.tick_values(lower, upper)
+                if lower <= tick <= upper
+            ])
+        # The x-maximum and y-minimum labels share the lower-right 3D corner.
+        ax.set_xticks(axis_ticks[0][:-1])
+        ax.set_yticks(axis_ticks[1])
+        ax.set_zticks(axis_ticks[2])
+        for label in (*ax.get_xticklabels(), *ax.get_yticklabels(), *ax.get_zticklabels()):
+            label.set_fontsize(3 * label.get_fontsize())
+        ax.tick_params(axis="z", pad=10)
+        destination = ROOT / "figures" / f"{stem}.pdf"
+        plt.gcf().savefig(destination, bbox_inches="tight", pad_inches=0.02)
         plt.close("all")
         print(destination, flush=True)
