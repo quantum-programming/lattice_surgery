@@ -1,13 +1,22 @@
 #pragma once
 
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
 #include <exception>
 #include <functional>
+#include <initializer_list>
 #include <iomanip>
+#include <limits>
 #include <map>
 #include <queue>
 #include <set>
 #include <sstream>
 #include <tuple>
+#include <type_traits>
+#include <utility>
+#include <vector>
 
 #include "../util/LifetimeArray.hpp"
 #include "../util/constants.hpp"
@@ -44,20 +53,6 @@ class DoubleTimeSliceScheduler {
   const std::vector<int>& next_ancillary_qubits(int position) const {
     assert(0 <= position && position < prob.chip_size);
     return adj_ancillary[position];
-  }
-
-  std::vector<int> next_ancillary_qubits(int position,
-                                         Direction direction) const {
-    assert(0 <= position && position < prob.chip_size);
-
-    std::vector<int> ret;
-    for (auto&& next_position : adj_ancillary[position]) {
-      if (prob.adjacent_direction(position, next_position) == direction) {
-        ret.push_back(next_position);
-      }
-    }
-
-    return ret;
   }
 
   void initialize() {
@@ -130,6 +125,36 @@ class DoubleTimeSliceScheduler {
     }
   }
 
+  struct TerminalCandidate {
+    std::pair<int, int> bus_voxel;
+    int patch;
+  };
+
+  // Return the attachments at the first code beat when both cells are free.
+  std::vector<TerminalCandidate> find_terminal_candidates(
+      const Instruction& inst, int operand) const {
+    std::vector<TerminalCandidate> candidates;
+    for (int code_beat = elapsed_code_beat - 1; code_beat <= elapsed_code_beat;
+         code_beat++) {
+      auto patches =
+          get_available_target_positions(code_beat, inst.targetIds[operand]);
+      // The path and tree searches use different factory orders for ties.
+      if (inst.targetIds.size() > 2) std::sort(patches.begin(), patches.end());
+      for (int patch : patches) {
+        for (Direction direction : inst.directions[operand]) {
+          for (int bus : next_ancillary_qubits(patch)) {
+            if (prob.adjacent_direction(patch, bus) == direction &&
+                !is_occupied(code_beat, bus)) {
+              candidates.push_back({{code_beat, bus}, patch});
+            }
+          }
+        }
+      }
+      if (!candidates.empty()) break;
+    }
+    return candidates;
+  }
+
   template <RoutingAlgorithm routing_algo>
   std::vector<std::pair<int, int>> find_path_ignore_topology(
       const Instruction& inst) const {
@@ -186,48 +211,24 @@ class DoubleTimeSliceScheduler {
 
     reset_visit();
 
-    std::vector<std::vector<std::tuple<int, int, int>>> target_next_tps(2);
-    for (int target_index = 0; target_index < 2; target_index++) {
-      const auto& target_directions = inst.directions[target_index];
+    const auto start_candidates = find_terminal_candidates(inst, 0);
+    if (start_candidates.empty()) return {};
+    const auto goal_candidates = find_terminal_candidates(inst, 1);
+    if (goal_candidates.empty()) return {};
 
-      for (int init_timing = elapsed_code_beat - 1;
-           init_timing <= elapsed_code_beat; init_timing++) {
-        const auto target_positions = get_available_target_positions(
-            init_timing, inst.targetIds[target_index]);
-        for (int target_pos : target_positions) {
-          if (is_occupied(init_timing, target_pos)) continue;
-          for (Direction target_dir : target_directions) {
-            for (int init_pos : next_ancillary_qubits(target_pos, target_dir)) {
-              if (is_occupied(init_timing, init_pos)) continue;
-              target_next_tps[target_index].push_back(
-                  {init_timing, init_pos, target_pos});
-            }
-          }
-        }
-        // Use the lowest unoccupied neighbors.
-        if (!target_next_tps[target_index].empty()) break;
-      }
-
-      // If all the neighbors are occupied, there is no path.
-      if (target_next_tps[target_index].empty()) {
-        return {};
-      }
-    }
-    const auto start_next_tps = target_next_tps[0];
-    const auto goal_next_tps = target_next_tps[1];
-
-    const int goal_pos = std::get<2>(goal_next_tps[0]);
+    const int goal_pos = goal_candidates[0].patch;
     std::set<std::pair<int, int>> goal_next_set;
-    for (auto&& [time, next, tmp] : goal_next_tps) {
-      goal_next_set.insert({time, next});
-      assert(tmp == goal_pos);
+    for (const auto& candidate : goal_candidates) {
+      goal_next_set.insert(candidate.bus_voxel);
+      assert(candidate.patch == goal_pos);
     }
 
     std::queue<std::pair<int, int>> q;
-    for (auto&& [start_adj_timing, start_adj_pos, start_pos] : start_next_tps) {
+    for (const auto& candidate : start_candidates) {
+      const auto [start_adj_timing, start_adj_pos] = candidate.bus_voxel;
       if (is_visited(start_adj_timing, start_adj_pos)) continue;
       parent[start_adj_timing & 1][start_adj_pos] = {start_adj_timing,
-                                                     start_pos};
+                                                     candidate.patch};
       visit(start_adj_timing, start_adj_pos);
       q.push({start_adj_timing, start_adj_pos});
     }
@@ -491,119 +492,544 @@ class DoubleTimeSliceScheduler {
     }
   }
 
-  template <RoutingAlgorithm routing_algo = CareKinkParity>
-  MultiTimeSliceScheduleResult naive_schedule() {
+  // Type for masking bits that represent terminals.
+  using mask_t = std::uint64_t;
+
+  static mask_t all_groups_mask(int group_count) {
+    constexpr int mask_bits = std::numeric_limits<mask_t>::digits;
+    assert(0 < group_count && group_count <= mask_bits);
+    return std::numeric_limits<mask_t>::max() >> (mask_bits - group_count);
+  }
+
+  struct TerminalTree {
+    std::vector<int> vertices;  // Bus vertex IDs. Empty on failure.
+    std::vector<std::pair<int, int>> edges;
+    std::vector<int> selected_terminals;  // In operand order.
+  };
+
+  // Find the first connected component in the bus region that contains a
+  // terminal candidate for every operand.
+  // - Within this component, `terminal_masks[v]` stores a bit mask representing
+  //   the set of operands whose terminal candidates include `v`.
+  // - Outside this component, all entries are zero.
+  static std::vector<mask_t> find_terminal_component(
+      const std::vector<std::vector<int>>& adjacency,
+      const std::vector<std::vector<int>>& terminal_groups) {
+    const int vertex_count = int(adjacency.size());
+    const int group_count = int(terminal_groups.size());
+    const mask_t all_terminals = all_groups_mask(group_count);
+
+    std::vector<mask_t> terminal_masks(vertex_count);
+    for (int group = 0; group < group_count; group++) {
+      for (int vertex : terminal_groups[group])
+        terminal_masks[vertex] |= mask_t(1) << group;
+    }
+
+    std::vector<int> component_at(vertex_count, -1);
+    for (int start = 0; start < vertex_count; start++) {
+      if (component_at[start] >= 0) continue;
+      std::vector<int> dfs_stack{start};
+      component_at[start] = start;
+      mask_t terminals = 0;
+      while (!dfs_stack.empty()) {
+        const int vertex = dfs_stack.back();
+        dfs_stack.pop_back();
+        terminals |= terminal_masks[vertex];
+        for (int neighbor : adjacency[vertex]) {
+          if (component_at[neighbor] >= 0) continue;
+          component_at[neighbor] = start;
+          dfs_stack.push_back(neighbor);
+        }
+      }
+      if (terminals == all_terminals) {
+        for (int vertex = 0; vertex < vertex_count; vertex++) {
+          if (component_at[vertex] != start) terminal_masks[vertex] = 0;
+        }
+        return terminal_masks;
+      }
+    }
+    return {};
+  }
+
+  struct BusSearch {
+    std::vector<int> predecessor;
+    std::vector<int> distances;
+    std::vector<int> component_at;
+    std::vector<int> bfs_order;
+
+    // Record shortest distances, predecessors, and source components.
+    BusSearch(const std::vector<std::vector<int>>& graph,
+              const std::vector<int>& sources,
+              const std::vector<int>& source_component_at,
+              const std::vector<bool>* blocked = nullptr)
+        : predecessor(graph.size(), -1),
+          distances(graph.size(), INF),
+          component_at(source_component_at) {
+      assert(component_at.size() == graph.size());
+      for (int vertex : sources) {
+        if (blocked && (*blocked)[vertex]) {
+          component_at[vertex] = -1;
+          continue;
+        }
+        if (distances[vertex] != INF) continue;
+        distances[vertex] = 0;
+        bfs_order.push_back(vertex);
+      }
+      for (int index = 0; index < int(bfs_order.size()); index++) {
+        const int vertex = bfs_order[index];
+        for (int neighbor : graph[vertex]) {
+          if (distances[neighbor] != INF || (blocked && (*blocked)[neighbor])) {
+            continue;
+          }
+          predecessor[neighbor] = vertex;
+          distances[neighbor] = distances[vertex] + 1;
+          component_at[neighbor] = component_at[vertex];
+          bfs_order.push_back(neighbor);
+        }
+      }
+    }
+  };
+
+  // Keep planar edges and, when requested, collect potential relay centers.
+  std::vector<std::vector<int>> make_planar_adjacency(
+      const std::vector<std::pair<int, int>>& bus_voxels,
+      const std::vector<std::vector<int>>& adjacency,
+      std::vector<std::pair<int, int>>* transitions = nullptr) const {
+    std::vector<std::vector<int>> planar(adjacency.size());
+    for (int vertex = 0; vertex < int(adjacency.size()); vertex++) {
+      const auto& voxel = bus_voxels[vertex];
+      for (int neighbor : adjacency[vertex]) {
+        if (prob.voxel_edge_direction(voxel, bus_voxels[neighbor]) !=
+            Direction::Z) {
+          planar[vertex].push_back(neighbor);
+        } else if (transitions && vertex < neighbor) {
+          transitions->emplace_back(vertex, neighbor);
+        }
+      }
+    }
+    return planar;
+  }
+
+  // Attach the nearest two components, with planar priority when requested.
+  // The flag `prefer_planar` matters only when the kink condition is ignored;
+  // this is effectively true when the kink condition is considered.
+  template <RoutingAlgorithm routing_algo, bool prefer_planar = true>
+  TerminalTree find_tree_like_Kruskal(
+      const std::vector<std::pair<int, int>>& bus_voxels,
+      const std::vector<std::vector<int>>& adjacency,
+      std::vector<std::vector<int>> terminal_groups) const {
+    static_assert(routing_algo == IgnoreKinkParity ||
+                  routing_algo == CareKinkParity);
+    constexpr bool check_kinks = routing_algo == CareKinkParity;
+
+    const auto terminal_masks =
+        find_terminal_component(adjacency, terminal_groups);
+    if (terminal_masks.empty()) return {};
+    const int vertex_count = int(bus_voxels.size());
+    const int group_count = int(terminal_groups.size());
+    const auto outside_component = [&](int vertex) {
+      return terminal_masks[vertex] == 0;
+    };
+    for (auto& group : terminal_groups) {
+      group.erase(std::remove_if(group.begin(), group.end(), outside_component),
+                  group.end());
+    }
+
+    std::vector<std::pair<int, int>> transitions;
+    std::vector<std::vector<int>> planar;
+    if constexpr (check_kinks || prefer_planar) {
+      planar = make_planar_adjacency(bus_voxels, adjacency,
+                                     check_kinks ? &transitions : nullptr);
+    }
+    TerminalTree tree;
+    tree.selected_terminals.assign(group_count, -1);
+    std::vector<bool> in_tree(vertex_count);
+    std::vector<std::vector<int>> forest(group_count);
+    int component_count = group_count;
+
+    std::vector<bool> reserved(check_kinks ? vertex_count : 0);
+
+    // Find the shortest connection in the given search result
+    const auto find_shortest_connection =
+        [](const std::vector<std::vector<int>>& graph,
+           const BusSearch& search) {
+          std::pair<int, int> connection{-1, -1};
+          int best_distance = INF;
+          for (int a : search.bfs_order) {
+            for (int b : graph[a]) {
+              if (a >= b || search.distances[b] == INF ||
+                  search.component_at[a] == search.component_at[b]) {
+                continue;
+              }
+              const int distance =
+                  search.distances[a] + 1 + search.distances[b];
+              if (distance >= best_distance) continue;
+              best_distance = distance;
+              connection = {a, b};
+            }
+          }
+          return connection;
+        };
+
+    // Find the shortest non-kink transition between distinct forest components.
+    const auto find_non_kink_transition = [&](const BusSearch& search) {
+      std::array<int, 4> non_kink_transition{-1, -1, -1, -1};
+      int best_distance = INF;
+      for (const auto& [u, v] : transitions) {
+        if (in_tree[u] || in_tree[v]) continue;
+        for (int a : planar[u]) {
+          // A shortest path through an adjacent center enters the leg from it.
+          if (search.component_at[a] < 0 || search.predecessor[a] == u)
+            continue;
+          const auto axis =
+              prob.voxel_edge_direction(bus_voxels[a], bus_voxels[u]);
+          for (int b : planar[v]) {
+            if (search.component_at[b] < 0 ||
+                search.component_at[b] == search.component_at[a] ||
+                search.predecessor[b] == v ||
+                prob.voxel_edge_direction(bus_voxels[v], bus_voxels[b]) !=
+                    axis) {
+              continue;
+            }
+            const int distance = search.distances[a] + 3 + search.distances[b];
+            if (distance >= best_distance) continue;
+            best_distance = distance;
+            non_kink_transition = {a, u, v, b};
+          }
+        }
+      }
+      return non_kink_transition;
+    };
+
+    // Return the component IDs and restore the path from the search result.
+    const auto restore_connecting_path =
+        [](const BusSearch& search, int first, int second,
+           std::initializer_list<int> transition = {})
+        -> std::tuple<int, int, std::vector<int>> {
+      std::vector<int> path;
+      int vertex = first;
+      while (vertex >= 0) {
+        path.push_back(vertex);
+        vertex = search.predecessor[vertex];
+      }
+      std::reverse(path.begin(), path.end());
+      path.insert(path.end(), transition);
+      vertex = second;
+      while (vertex >= 0) {
+        path.push_back(vertex);
+        vertex = search.predecessor[vertex];
+      }
+      return {search.component_at[first], search.component_at[second],
+              std::move(path)};
+    };
+
+    // Returns two component IDs to be connected and the connecting path.
+    const auto find_connecting_path =
+        [&]() -> std::tuple<int, int, std::vector<int>> {
+      // Preserve source order and store component IDs by vertex.
+      std::vector<int> sources;
+      std::vector<int> source_component_at(vertex_count, -1);
+
+      // A single bus vertex connects two data operands.
+      for (int group = 0; group < group_count; group++) {
+        if (forest[group].empty() && tree.selected_terminals[group] >= 0) {
+          continue;
+        }
+        const auto& vertices =
+            forest[group].empty() ? terminal_groups[group] : forest[group];
+        for (int vertex : vertices) {
+          if ((check_kinks && reserved[vertex]) ||
+              source_component_at[vertex] == group) {
+            continue;
+          }
+          // A shared source joins two components without a bus edge.
+          if (source_component_at[vertex] >= 0) {
+            return {source_component_at[vertex], group,
+                    std::vector<int>{vertex}};
+          }
+          source_component_at[vertex] = group;
+          sources.push_back(vertex);
+        }
+      }
+
+      if constexpr (check_kinks || prefer_planar) {
+        const BusSearch planar_search(planar, sources, source_component_at,
+                                      check_kinks ? &reserved : nullptr);
+        const auto [left, right] =
+            find_shortest_connection(planar, planar_search);
+        if (left >= 0) {
+          return restore_connecting_path(planar_search, left, right);
+        }
+
+        if constexpr (check_kinks) {
+          const auto [a, u, v, b] = find_non_kink_transition(planar_search);
+          if (a >= 0) {
+            auto connection =
+                restore_connecting_path(planar_search, a, b, {u, v});
+            reserved[u] = reserved[v] = true;
+            return connection;
+          }
+        }
+      }
+
+      if constexpr (!check_kinks) {
+        const BusSearch full_search(adjacency, sources, source_component_at);
+        const auto [left, right] =
+            find_shortest_connection(adjacency, full_search);
+        if (left >= 0) {
+          return restore_connecting_path(full_search, left, right);
+        }
+      }
+      return {};
+    };
+
+    while (component_count > 1) {
+      const auto [first, second, path] = find_connecting_path();
+      if (path.empty()) return {};
+      if (forest[first].empty()) tree.selected_terminals[first] = path.front();
+      if (forest[second].empty()) tree.selected_terminals[second] = path.back();
+      for (int vertex : path) {
+        if (in_tree[vertex]) continue;
+        in_tree[vertex] = true;
+        forest[first].push_back(vertex);
+      }
+      for (int index = 1; index < int(path.size()); index++) {
+        tree.edges.emplace_back(std::minmax(path[index - 1], path[index]));
+      }
+      forest[first].insert(forest[first].end(), forest[second].begin(),
+                           forest[second].end());
+      forest[second].clear();
+      component_count--;
+    }
+    const auto connected =
+        std::find_if(forest.begin(), forest.end(),
+                     [](const auto& vertices) { return !vertices.empty(); });
+    assert(connected != forest.end());
+    tree.vertices = std::move(*connected);
+    assert(tree.edges.size() + 1 == tree.vertices.size());
+    return tree;
+  }
+
+  // Build the free bus graph and attach the earliest terminal candidates.
+  template <RoutingAlgorithm routing_algo, bool prefer_planar = true>
+  MultiTimeSliceSurgeryTree find_tree(const Instruction& inst,
+                                      int operand_offset) const {
+    static_assert(routing_algo == IgnoreKinkParity ||
+                  routing_algo == CareKinkParity);
+    assert(0 <= operand_offset);
+    assert(operand_offset <= int(inst.targetIds.size()) - 2);
+
+    const int first_code_beat = elapsed_code_beat - 1;
+    std::vector<std::vector<TerminalCandidate>> operand_terminals;
+    for (int index = operand_offset; index < int(inst.targetIds.size());
+         index++) {
+      auto candidates = find_terminal_candidates(inst, index);
+      if (candidates.empty()) return {};
+      operand_terminals.push_back(std::move(candidates));
+    }
+
+    // Give the free bus voxels consecutive IDs in (code_beat, position) order.
+    std::vector<std::pair<int, int>> bus_voxels;
+    std::array<std::vector<int>, 2> vertex_at;
+    for (int slice = 0; slice < 2; slice++) {
+      const int code_beat = first_code_beat + slice;
+      vertex_at[slice].assign(prob.chip_size, -1);
+      for (int pos = 0; pos < prob.chip_size; pos++) {
+        if (prob.is_data_qubit(pos) || is_occupied(code_beat, pos)) continue;
+        vertex_at[slice][pos] = int(bus_voxels.size());
+        bus_voxels.emplace_back(code_beat, pos);
+      }
+    }
+
+    std::vector<std::vector<int>> adjacency(bus_voxels.size());
+    for (int vertex = 0; vertex < int(bus_voxels.size()); vertex++) {
+      const auto [code_beat, pos] = bus_voxels[vertex];
+      const int slice = code_beat - first_code_beat;
+      auto& neighbors = adjacency[vertex];
+      for (int neighbor_pos : adj_ancillary[pos]) {
+        const int neighbor = vertex_at[slice][neighbor_pos];
+        if (neighbor >= 0) neighbors.push_back(neighbor);
+      }
+      const int time_neighbor = vertex_at[1 - slice][pos];
+      if (time_neighbor >= 0) neighbors.push_back(time_neighbor);
+    }
+
+    // Encode the attachment candidates as bus vertex IDs for the solver.
+    std::vector<std::vector<int>> terminal_groups;
+    for (const auto& candidates : operand_terminals) {
+      auto& group = terminal_groups.emplace_back();
+      for (const auto& candidate : candidates) {
+        const auto [code_beat, bus] = candidate.bus_voxel;
+        const int vertex = vertex_at[code_beat - first_code_beat][bus];
+        assert(vertex >= 0);
+        group.push_back(vertex);
+      }
+    }
+
+    const auto bus_tree = find_tree_like_Kruskal<routing_algo, prefer_planar>(
+        bus_voxels, adjacency, std::move(terminal_groups));
+    if (bus_tree.vertices.empty()) return {};
+
+    // Attach the operand leaves to the selected bus vertices.
+    assert(bus_tree.selected_terminals.size() == operand_terminals.size());
+
+    MultiTimeSliceSurgeryTree tree;
+    tree.voxels.reserve(bus_tree.vertices.size() + operand_terminals.size());
+    tree.edges.reserve(bus_tree.edges.size() + operand_terminals.size());
+    for (int vertex : bus_tree.vertices) {
+      tree.voxels.push_back(bus_voxels[vertex]);
+    }
+    for (const auto& [first, second] : bus_tree.edges) {
+      tree.edges.emplace_back(bus_voxels[first], bus_voxels[second]);
+    }
+    for (int index = 0; index < int(operand_terminals.size()); index++) {
+      const auto& candidates = operand_terminals[index];
+      const auto& terminal = bus_voxels[bus_tree.selected_terminals[index]];
+      const auto selected =
+          std::find_if(candidates.begin(), candidates.end(),
+                       [&terminal](const auto& candidate) {
+                         return candidate.bus_voxel == terminal;
+                       });
+      assert(selected != candidates.end());
+      const auto& leaf =
+          tree.leaves.emplace_back(terminal.first, selected->patch);
+      tree.voxels.push_back(leaf);
+      tree.edges.emplace_back(std::minmax(leaf, terminal));
+    }
+    return tree;
+  }
+
+  template <RoutingAlgorithm routing_algo, bool prefer_planar = true>
+  MultiTimeSliceSurgeryTree find_tree(const Instruction& inst) const {
+    assert(inst.targetIds.size() > 2);
+    if constexpr (routing_algo == IgnoreKinkParity) {
+      return find_tree<IgnoreKinkParity, prefer_planar>(inst, 0);
+    } else if constexpr (routing_algo == CareKinkParity) {
+      return find_tree<CareKinkParity>(inst, 0);
+    } else if constexpr (routing_algo == IgnoreMagicTopology) {
+      assert(inst.targetIds[0] == -1);
+      return find_tree<IgnoreKinkParity, prefer_planar>(inst, 1);
+    } else {
+      static_assert(routing_algo == IgnoreTopology ||
+                        routing_algo == IgnoreTopologyInfiniteMagic,
+                    "Unsupported multibody routing algorithm");
+      // Multibody instructions currently all use magic states.
+      assert(inst.targetIds[0] == -1);
+      MultiTimeSliceSurgeryTree tree;
+      tree.voxels = find_path_ignore_topology<routing_algo>(inst);
+      tree.leaves = tree.voxels;
+      return tree;
+    }
+  }
+
+  template <typename Operands>
+  void commit_route(const std::vector<std::pair<int, int>>& voxels,
+                    const Operands& operands, bool uses_magic) {
+    for (const auto& [code_beat, pos] : voxels) {
+      assert(!is_occupied(code_beat, pos));
+      single_occupy(code_beat, pos);
+    }
+    // Reserve the older slice of every late operand to preserve dependencies.
+    const int older_code_beat = elapsed_code_beat - 1;
+    for (const auto& [code_beat, pos] : operands) {
+      if (code_beat == elapsed_code_beat &&
+          !is_occupied(older_code_beat, pos)) {
+        single_occupy(older_code_beat, pos);
+      }
+    }
+    if (uses_magic) {
+      const auto [code_beat, pos] = operands[0];
+      assert(prob.is_magic_factory(pos));
+      // Include the surgery code beat and any reservation of the older slice.
+      const int cool_time =
+          1 + prob.magic_prep_time + (code_beat + 1 - elapsed_code_beat);
+      occupy(pos, cool_time);
+    }
+  }
+
+  template <RoutingAlgorithm routing_algo, bool prefer_planar = true,
+            typename Route>
+  bool find_and_commit_route(const Instruction& inst, Route& route) {
+    const bool uses_magic = inst.targetIds[0] == -1 &&
+                            routing_algo != IgnoreMagicTopology &&
+                            routing_algo != IgnoreTopologyInfiniteMagic;
+    if constexpr (std::is_same_v<Route, MultiTimeSliceSurgeryRoute>) {
+      if (inst.targetIds.size() > 2) {
+        auto tree = find_tree<routing_algo, prefer_planar>(inst);
+        if (tree.voxels.empty()) return false;
+        commit_route(tree.voxels, tree.leaves, uses_magic);
+        route = std::move(tree);
+        return true;
+      }
+    }
+
+    auto encoded_path = find_path<routing_algo>(inst);
+    if (encoded_path.empty()) return false;
+    const std::array operands{encoded_path[0], encoded_path.back()};
+    commit_route(encoded_path, operands, uses_magic);
+    route = MultiTimeSliceSurgeryPath(std::move(encoded_path));
+    return true;
+  }
+
+  template <typename Route>
+  [[noreturn]] void throw_routing_error(
+      const Instruction& inst, const std::vector<Route>& routes) const {
+    std::stringstream ss;
+    ss << "Routing Failed\n"
+       << "Inst: " << inst << '\n';
+    if constexpr (std::is_same_v<Route, MultiTimeSliceSurgeryPath>) {
+      MultiTimeSliceScheduleResult(prob, routes).output_index(ss);
+    }
+    throw RoutingError(ss.str());
+  }
+
+  template <typename Result>
+  using RouteFor = std::conditional_t<
+      std::is_same_v<Result, MultiTimeSliceMultiBodyScheduleResult>,
+      MultiTimeSliceSurgeryRoute, MultiTimeSliceSurgeryPath>;
+
+  template <RoutingAlgorithm routing_algo = CareKinkParity,
+            typename Result = MultiTimeSliceScheduleResult,
+            bool prefer_planar = true>
+  Result naive_schedule() {
     initialize();
-
-    std::vector<MultiTimeSliceSurgeryPath> surgery_paths;
-    surgery_paths.reserve(prob.instructions.size());
-
-    std::vector<std::pair<int, int>> encoded_path;
+    std::vector<RouteFor<Result>> routes(prob.instructions.size());
 
     for (auto&& inst : prob.instructions) {
-      while (true) {
-        encoded_path = find_path<routing_algo>(inst);
-        if (!encoded_path.empty()) {
-          break;
-        } else if (occupied[0].all_available() && occupied[1].all_available()) {
-          std::stringstream ss;
-          ss << "Routing Failed\n"
-             << "Inst: " << inst << '\n';
-          MultiTimeSliceScheduleResult(prob, surgery_paths).output_index(ss);
-          throw RoutingError(ss.str());
+      auto& route = routes[inst.instId];
+      while (!find_and_commit_route<routing_algo, prefer_planar>(inst, route)) {
+        if (occupied[0].all_available() && occupied[1].all_available()) {
+          throw_routing_error(inst, routes);
         }
         wait_code_beat();
       }
-
-      for (auto&& [t, pos] : encoded_path) {
-        assert(!is_occupied(t, pos));
-        single_occupy(t, pos);
-      }
-      // Occupy past target qubits to comply with instruction dependencies.
-      for (auto&& [t, pos] : {encoded_path[0], encoded_path.back()}) {
-        if (t == elapsed_code_beat) {
-          single_occupy(elapsed_code_beat - 1, pos);
-        }
-      }
-
-      // Cool time for magic state preparation
-      if constexpr (routing_algo != IgnoreTopologyInfiniteMagic &&
-                    routing_algo != IgnoreMagicTopology) {
-        if (inst.targetIds[0] == -1) {
-          const auto [t, pos] = encoded_path[0];
-          // Routing cost: 1
-          // Preparation cost: prob.magic_prep_time
-          // Extra cost: 1 (if t = elapsed_code_beat;
-          //  because t = elapsed_code_beat - 1 needs to be unavailable.)
-          const int cool_time =
-              1 + prob.magic_prep_time + (t + 1 - elapsed_code_beat);
-          assert(prob.is_magic_factory(pos));
-          occupy(pos, cool_time);
-        }
-      }
-
-      surgery_paths.emplace_back(std::move(encoded_path));
     }
 
-    return MultiTimeSliceScheduleResult(prob, surgery_paths);
+    return Result(prob, std::move(routes));
   }
 
-  template <RoutingAlgorithm routing_algo = CareKinkParity>
-  MultiTimeSliceScheduleResult look_ahead_schedule() {
+  template <RoutingAlgorithm routing_algo = CareKinkParity,
+            typename Result = MultiTimeSliceScheduleResult,
+            bool prefer_planar = true>
+  Result look_ahead_schedule() {
     initialize();
-
-    std::vector<MultiTimeSliceSurgeryPath> surgery_paths(
-        prob.instructions.size());
-
+    std::vector<RouteFor<Result>> routes(prob.instructions.size());
     auto reordered_instructions = reorder_instructions(prob);
     InstructionDependencyManager manager(prob.data_qubits.size(),
                                          reordered_instructions);
-
-    std::vector<std::pair<int, int>> encoded_path;
 
     while (!manager.all_finished()) {
       for (auto it = manager.begin(); it != manager.end();) {
         int inst_index = *it;
         const Instruction& inst = reordered_instructions[inst_index];
 
-        encoded_path = find_path<routing_algo>(inst);
-
-        if (!encoded_path.empty()) {
+        if (find_and_commit_route<routing_algo, prefer_planar>(
+                inst, routes[inst.instId])) {
           it = manager.process_instruction(inst_index);
-          for (auto&& [t, pos] : encoded_path) {
-            assert(!is_occupied(t, pos));
-            single_occupy(t, pos);
-          }
-          // Occupy past target qubits to comply with instruction dependencies.
-          for (auto&& [t, pos] : {encoded_path[0], encoded_path.back()}) {
-            if (t == elapsed_code_beat) {
-              single_occupy(elapsed_code_beat - 1, pos);
-            }
-          }
-          // Cool time for magic state preparation
-          if constexpr (routing_algo != IgnoreTopologyInfiniteMagic &&
-                        routing_algo != IgnoreMagicTopology) {
-            if (inst.targetIds[0] == -1) {
-              const auto [t, pos] = encoded_path[0];
-              // Routing cost: 1
-              // Preparation cost: prob.magic_prep_time
-              // Extra cost: 1 (if t = elapsed_code_beat;
-              //  because t = elapsed_code_beat - 1 needs to be unavailable.)
-              const int cool_time =
-                  1 + prob.magic_prep_time + (t + 1 - elapsed_code_beat);
-              assert(prob.is_magic_factory(pos));
-              occupy(pos, cool_time);
-            }
-          }
-          surgery_paths[inst.instId] = std::move(encoded_path);
         } else {
           it++;
           if (occupied[0].all_available() && occupied[1].all_available()) {
-            std::stringstream ss;
-            ss << "Routing Failed\n"
-               << "Inst: " << inst << '\n';
-            MultiTimeSliceScheduleResult(prob, surgery_paths).output_index(ss);
-            throw RoutingError(ss.str());
+            throw_routing_error(inst, routes);
           }
         }
       }
@@ -611,6 +1037,6 @@ class DoubleTimeSliceScheduler {
       wait_code_beat();
     }
 
-    return MultiTimeSliceScheduleResult(prob, surgery_paths);
+    return Result(prob, std::move(routes));
   }
 };
