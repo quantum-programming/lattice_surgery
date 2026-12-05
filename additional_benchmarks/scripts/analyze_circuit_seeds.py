@@ -107,9 +107,9 @@ def main() -> None:
         r"    Parenthetical percentages are normalized to the TopoLS mean within each circuit family.",
         r"    Total execution time is reported in code beats by each compiler. Occupied volume is measured from the exported TQEC BlockGraph.}",
         r"    \label{tab:topols_circuit_seeds}",
-        r"    \begin{tabular}{lclrr}",
+        r"    \begin{tabular}{lcrr}",
         r"        \toprule",
-        r"        \multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{$n$} & \multicolumn{1}{c}{Method} & \multicolumn{1}{c}{Total execution time} & \multicolumn{1}{c}{Occupied volume} \\",
+        r"        \multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{Method} & \multicolumn{1}{c}{Total execution time} & \multicolumn{1}{c}{Occupied volume} \\",
         r"        \midrule",
     ]
     families = (("mqt_max_parallel", "Max-parallel"),
@@ -121,8 +121,7 @@ def main() -> None:
             row = summaries[(family, tool)]
             prefix = (
                 rf"\multirow{{2}}{{*}}{{{label}}} & "
-                rf"\multirow{{2}}{{*}}{{{row['n']}}} & "
-                if tool == "topols" else " & & "
+                if tool == "topols" else " & "
             )
             lines.append(
                 f"        {prefix}{method} & "
@@ -130,7 +129,7 @@ def main() -> None:
                 f"{pm_relative(row['tqec_occupied_volume'], baselines['tqec_occupied_volume'])}"
                 + r" \\")
         if family_index + 1 < len(families):
-            lines.append(r"        \cmidrule(lr){1-5}")
+            lines.append(r"        \cmidrule(lr){1-4}")
     lines += [r"        \bottomrule", r"    \end{tabular}", r"\end{table*}"]
     destination = ROOT / "figures" / "circuit_seeds_comparison.tex"
     destination.write_text("\n".join(lines) + "\n", newline="\n")

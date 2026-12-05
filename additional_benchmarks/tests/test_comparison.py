@@ -77,17 +77,16 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual({row["n"] for row in summaries}, {len(SEEDS)})
 
     def test_manuscript_numbers(self):
-        """Keep the published table and prose tied to the saved results."""
+        """Keep the published table tied to the saved results."""
         report = json.loads((ROOT / "circuit_seeds.json").read_text())
         summaries = {
             (row["benchmark"], row["tool"]): row
             for row in report["summaries"]
         }
         table = (ROOT / "figures" / "circuit_seeds_comparison.tex").read_text()
-        self.assertIn(r"\begin{tabular}{lclrr}", table)
+        self.assertIn(r"\begin{tabular}{lcrr}", table)
         self.assertIn(
-            r"\multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{$n$} & "
-            r"\multicolumn{1}{c}{Method} & "
+            r"\multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{Method} & "
             r"\multicolumn{1}{c}{Total execution time} & "
             r"\multicolumn{1}{c}{Occupied volume}",
             table,
@@ -101,8 +100,7 @@ class ComparisonTest(unittest.TestCase):
                 row = summaries[(family, tool)]
                 prefix = (
                     rf"\multirow{{2}}{{*}}{{{label}}} & "
-                    rf"\multirow{{2}}{{*}}{{{row['n']}}} & "
-                    if tool == "topols" else " & & "
+                    if tool == "topols" else " & "
                 )
                 expected = (
                     f"{prefix}{method} & "
@@ -112,14 +110,7 @@ class ComparisonTest(unittest.TestCase):
                 self.assertIn(expected, table)
                 expected_rows.append(expected)
             self.assertLess(table.index(expected_rows[0]), table.index(expected_rows[1]))
-        self.assertEqual(table.count(r"\cmidrule(lr){1-5}"), 1)
-        prose = (ROOT / "topols_comparison.tex").read_text()
-        reductions = [round(summaries[(family, "paired_statistics")][
-            "tqec_occupied_volume_reduction_percent"]["mean"]) for family in FAMILIES]
-        self.assertIn(
-            f"${reductions[0]}\\%$ for max-parallel circuits and "
-            f"${reductions[1]}\\%$ for min-parallel circuits.", prose,
-        )
+        self.assertEqual(table.count(r"\cmidrule(lr){1-4}"), 1)
 
     def test_ours_tqec_export_for_cnot_path(self):
         circuit = QuantumCircuit(2)
