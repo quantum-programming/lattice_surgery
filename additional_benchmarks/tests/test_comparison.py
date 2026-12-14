@@ -1,5 +1,6 @@
 import json
 import hashlib
+from copy import deepcopy
 import sys
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ from tqec import BlockGraph
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from comparison_common import (  # pyright: ignore[reportMissingImports]
-    FAMILIES, ROOT, SEEDS, check_circuit,
+    FAMILIES, ROOT, SEEDS, benchmark_name, check_circuit,
 )
 from analyze_circuit_seeds import (  # pyright: ignore[reportMissingImports]
     pm_relative, summarize,
@@ -28,13 +29,16 @@ class ComparisonTest(unittest.TestCase):
     def test_saved_circuit_seed_artifacts(self):
         report = json.loads((ROOT / "circuit_seeds.json").read_text())
         hashes = report["inputs"]
+        settings = report["configuration"].get("experiments", [(8, 32, 3)])
         expected_inputs = {
-            f"{family}-seed{seed}" for family in FAMILIES for seed in SEEDS
+            f"{benchmark_name(family, qubits, cnots)}-seed{seed}": (qubits, cnots)
+            for qubits, cnots, _ in settings
+            for family in FAMILIES for seed in SEEDS
         }
-        self.assertEqual(set(hashes), expected_inputs)
-        for name in expected_inputs:
+        self.assertEqual(set(hashes), set(expected_inputs))
+        for name, (qubits, cnots) in expected_inputs.items():
             path = ROOT / "benchmarks" / f"{name}.qasm"
-            check_circuit(path)
+            check_circuit(path, qubits, cnots)
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), hashes[name])
         expected_graphs = set()
         for row in report["rows"]:
@@ -57,16 +61,17 @@ class ComparisonTest(unittest.TestCase):
 
     def test_circuit_seed_results(self):
         report = json.loads((ROOT / "circuit_seeds.json").read_text())
-        self.assertEqual(len(report["inputs"]), 16)
-        self.assertEqual(len(report["rows"]), 32)
+        settings = report["configuration"].get("experiments", [(8, 32, 3)])
+        self.assertEqual(len(report["inputs"]), len(settings) * len(FAMILIES) * len(SEEDS))
+        self.assertEqual(len(report["rows"]), 2 * len(report["inputs"]))
         complete_seeds, summaries = summarize(report["rows"])
         self.assertEqual(report["complete_seeds"], complete_seeds)
         self.assertEqual(report["summaries"], summaries)
         self.assertEqual(complete_seeds, list(SEEDS))
         self.assertEqual(report["excluded_failures"], [])
         expected_cases = {
-            (family, seed, tool)
-            for family in FAMILIES for seed in SEEDS
+            (benchmark_name(family, qubits, cnots), seed, tool)
+            for qubits, cnots, _ in settings for family in FAMILIES for seed in SEEDS
             for tool in ("this_work", "topols")
         }
         self.assertEqual(
@@ -76,6 +81,28 @@ class ComparisonTest(unittest.TestCase):
         self.assertTrue(all(row["status"] == "passed" for row in report["rows"]))
         self.assertEqual({row["n"] for row in summaries}, {len(SEEDS)})
 
+    def test_summary_keeps_sizes_separate_and_pairs_seeds(self):
+        original = json.loads((ROOT / "circuit_seeds.json").read_text())["rows"]
+        # Use one complete size as the source, regardless of the saved report's size.
+        source = [row for row in original if row["benchmark"] in FAMILIES]
+        larger = deepcopy(source)
+        for row in larger:
+            row["benchmark"] += "-q16-g64"
+            row["total_execution_time"] *= 10
+        seeds, summaries = summarize(source + larger)
+        values = {(row["benchmark"], row["tool"]): row for row in summaries}
+        for family in FAMILIES:
+            self.assertEqual(
+                values[(family + "-q16-g64", "topols")]["total_execution_time"]["mean"],
+                10 * values[(family, "topols")]["total_execution_time"]["mean"],
+            )
+        self.assertEqual(seeds, list(SEEDS))
+        larger = [row for row in larger if not (
+            row["seed"] == SEEDS[0] and row["tool"] == "topols")]
+        seeds, summaries = summarize(source + larger)
+        self.assertEqual(seeds, list(SEEDS[1:]))
+        self.assertEqual({row["n"] for row in summaries}, {len(SEEDS) - 1})
+
     def test_manuscript_numbers(self):
         """Keep the published table tied to the saved results."""
         report = json.loads((ROOT / "circuit_seeds.json").read_text())
@@ -84,6 +111,17 @@ class ComparisonTest(unittest.TestCase):
             for row in report["summaries"]
         }
         table = (ROOT / "figures" / "circuit_seeds_comparison.tex").read_text()
+        if "experiments" in report["configuration"]:
+            self.assertIn(r"\begin{tabular}{lrrrrcrr}", table)
+            for row in report["summaries"]:
+                if row["tool"] == "paired_statistics":
+                    continue
+                baseline = summaries[(row["benchmark"], "topols")]
+                self.assertIn(pm_relative(row["total_execution_time"],
+                                          baseline["total_execution_time"]), table)
+                self.assertIn(pm_relative(row["tqec_occupied_volume"],
+                                          baseline["tqec_occupied_volume"]), table)
+            return
         self.assertIn(r"\begin{tabular}{lcrr}", table)
         self.assertIn(
             r"\multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{Method} & "

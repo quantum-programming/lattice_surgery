@@ -1,9 +1,10 @@
-"""Render the four saved BlockGraphs with TopoLS's upstream Matplotlib renderer.
+"""Render saved q8/q16 BlockGraphs with TopoLS's upstream Matplotlib renderer.
 
 Run python scripts/render_figures.py in the comparison environment.
 Writes figures/*.pdf directly. No browser or network connection is needed.
 """
 import math
+import json
 import subprocess
 import warnings
 from pathlib import Path
@@ -15,9 +16,9 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 from tqec import BlockGraph
 from topols.export.visualize import visualize
+from comparison_common import FAMILIES, FIGURE_QUBITS, FIGURE_SEED
 
 ROOT = Path(__file__).resolve().parents[1]
-FIGURE_SEED = 45
 
 # Upstream renderer and its metadata format:
 # https://github.com/tqec/TopoLS/blob/e564d350a596cfea3227e09698733210e2e14dcf/src/topols/export/visualize.py
@@ -146,24 +147,33 @@ def render_family(name: str, temporal_limits: tuple[int, int]) -> None:
 
 
 def main() -> None:
-    """Render the two benchmark families."""
+    """Render the four representative geometries for each selected size."""
     # TopoLS defines each renderer node by position, tqec and other, which are
     # reconstructed from the corresponding BlockGraph fields. Node IDs are
     # opaque lookup keys, so coordinates are valid IDs when edge keys match.
-    names = ("mqt_max_parallel", "mqt_min_parallel")
-    temporal_extents = []
-    for name in names:
-        for tool in ("ours", "topols"):
-            graph = BlockGraph.from_bgraph(
-                ROOT / "results" / f"{tool}-{name}-seed{FIGURE_SEED}.bgraph")
-            z_coordinates = [cube.position.z for cube in graph.cubes]
-            temporal_extents.append((min(z_coordinates), max(z_coordinates)))
-    temporal_limits = (
-        min(lower for lower, _ in temporal_extents),
-        max(upper for _, upper in temporal_extents),
-    )
-    for name in names:
-        render_family(name, temporal_limits)
+    report = json.loads((ROOT / "circuit_seeds.json").read_text())
+    for qubit_count in FIGURE_QUBITS:
+        names = list(dict.fromkeys(
+            row["benchmark"] for row in report["rows"]
+            if row.get("qubit_count", 8) == qubit_count
+            and row["seed"] == FIGURE_SEED and row["status"] == "passed"))
+        if not names:
+            continue
+        if len(names) != len(FAMILIES):
+            raise ValueError(f"Incomplete figure families for {qubit_count} qubits")
+        temporal_extents = []
+        for name in names:
+            for tool in ("ours", "topols"):
+                graph = BlockGraph.from_bgraph(
+                    ROOT / "results" / f"{tool}-{name}-seed{FIGURE_SEED}.bgraph")
+                z_coordinates = [cube.position.z for cube in graph.cubes]
+                temporal_extents.append((min(z_coordinates), max(z_coordinates)))
+        temporal_limits = (
+            min(lower for lower, _ in temporal_extents),
+            max(upper for _, upper in temporal_extents),
+        )
+        for name in names:
+            render_family(name, temporal_limits)
 
 
 if __name__ == "__main__":

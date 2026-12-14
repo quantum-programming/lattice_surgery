@@ -1,13 +1,15 @@
 # Additional benchmarks
 
-This directory reproduces the comparison with TopoLS on two eight-qubit,
-32-CNOT circuit families over generation seeds 41--48. All eight seeds have complete
-paired results. Seed 45 supplies the manuscript circuit and geometry figures.
+This directory compares Double-slice and TopoLS on max-parallel and min-parallel
+circuit families over generation seeds 41--48. The saved results currently cover
+8 qubits / 32 CNOTs. The runner also includes 16 qubits / 64 CNOTs and
+32 qubits / 128 CNOTs. Seed 45 supplies the representative figures.
 
 ## Reproduction
 
-Use Linux/WSL, Python 3.13, uv, and a C++17 compiler. Initialize the TopoLS and
-TQEC submodules at the revisions recorded in `circuit_seeds.json`, then run:
+Use Linux/WSL, Git, Python 3.13, uv, `g++` with C++17 support, and
+`pdfcrop` (with TeX and Ghostscript) for figures. Initialize the TopoLS and
+TQEC submodules, then run from this directory:
 
 ```bash
 uv sync --frozen
@@ -20,7 +22,7 @@ Environment synchronization installs the locked dependencies and removes package
 not included in each project. The experiment generates all inputs, compiles both
 methods, verifies and
 saves their TQEC BlockGraphs, writes `circuit_seeds.json`, regenerates the aggregate
-LaTeX table, and renders the four seed-45 geometry figures.
+LaTeX table, and renders the eight seed-45 geometry figures for 8 and 16 qubits.
 
 Versioned experiment data are organized as follows:
 
@@ -28,6 +30,10 @@ Versioned experiment data are organized as follows:
 - `results/`: every successful BGRAPH output.
 - `circuit_seeds.json`: configuration, input hashes, failures, metrics, and summaries.
 - `figures/`: the aggregate table and seed-45 manuscript figures.
+
+Experiment sizes are in `scripts/comparison_common.py`; TopoLS search settings
+are in `scripts/run_topols.py`. TopoLS runs up to four cases concurrently,
+with raw outputs and logs saved under `results/raw/`.
 
 The comparison and generator environments remain visible at `.venv/` and
 `benchmarks/.venv/`.

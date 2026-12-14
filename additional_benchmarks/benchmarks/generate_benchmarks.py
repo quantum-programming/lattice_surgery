@@ -1,5 +1,6 @@
 """Regenerate the versioned seeded benchmark inputs and figure circuits."""
 from pathlib import Path
+import sys
 
 from mqt.qecc.cococo.circuit_construction import (
     generate_max_parallel_circuit,
@@ -9,28 +10,39 @@ from qiskit import QuantumCircuit  # type: ignore[import-untyped]
 
 OUTPUT = Path(__file__).resolve().parent
 FIGURES = OUTPUT.parent / "figures"
-FIGURE_SEED = 45
-SEEDS = tuple(range(41, 49))
+sys.path.insert(0, str(OUTPUT.parent / "scripts"))
+from comparison_common import (
+    EXPERIMENTS, FIGURE_QUBITS, FIGURE_SEED, SEEDS, benchmark_name,
+)
 
 
-def qasm_text(operations: list[tuple[int, int]]) -> str:
+def qasm_text(qubit_count: int, operations: list[tuple[int, int]]) -> str:
     # OpenQASM 2.0 specification: Sec. 2 / Table 1 for these declarations,
     # Sec. 3.1 for qelib1.inc and its lowercase cx gate (control, then target).
     # https://arxiv.org/pdf/1707.03429v2
     # OPENQASM declares the version; include loads gate definitions;
-    # qreg q[8] declares eight qubits, indexed q[0] through q[7].
-    lines = ["OPENQASM 2.0;", 'include "qelib1.inc";', "qreg q[8];"]
+    # qreg q[n] declares n qubits, indexed q[0] through q[n - 1].
+    lines = [
+        "OPENQASM 2.0;",
+        'include "qelib1.inc";',
+        f"qreg q[{qubit_count}];",
+    ]
     lines += [f"cx q[{control}],q[{target}];" for control, target in operations]
     return "\n".join(lines) + "\n"
 
 
-def write_qasm(path: Path, operations: list[tuple[int, int]]) -> None:
+def write_qasm(
+        path: Path, qubit_count: int,
+        operations: list[tuple[int, int]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(qasm_text(operations), newline="\n")
+    path.write_text(qasm_text(qubit_count, operations), newline="\n")
 
 
-def write_figure(name: str, operations: list[tuple[int, int]]) -> None:
-    circuit = QuantumCircuit(8, name=name.replace("_", " ").title())
+def write_figure(
+        name: str, qubit_count: int,
+        operations: list[tuple[int, int]]) -> None:
+    circuit = QuantumCircuit(
+        qubit_count, name=name.replace("_", " ").title())
     for control, target in operations:
         circuit.cx(control, target)
     FIGURES.mkdir(exist_ok=True)
@@ -48,17 +60,20 @@ def write_figure(name: str, operations: list[tuple[int, int]]) -> None:
 
 def write_circuit_seeds() -> None:
     """Write every statistical input and the selected manuscript circuits."""
-    for seed in SEEDS:
-        cases = {
-            "mqt_max_parallel": generate_max_parallel_circuit(
-                q=8, min_depth=32, seed=seed),
-            "mqt_min_parallel": generate_min_parallel_circuit(
-                q=8, min_depth=32, layer_size=2, seed=seed),
-        }
-        for family, operations in cases.items():
-            write_qasm(OUTPUT / f"{family}-seed{seed}.qasm", operations)
-            if seed == FIGURE_SEED:
-                write_figure(family, operations)
+    for qubit_count, cnot_count, _ in EXPERIMENTS:
+        for seed in SEEDS:
+            cases = {
+                "mqt_max_parallel": generate_max_parallel_circuit(
+                    q=qubit_count, min_depth=cnot_count, seed=seed),
+                "mqt_min_parallel": generate_min_parallel_circuit(
+                    q=qubit_count, min_depth=cnot_count,
+                    layer_size=2, seed=seed),
+            }
+            for family, operations in cases.items():
+                name = benchmark_name(family, qubit_count, cnot_count)
+                write_qasm(OUTPUT / f"{name}-seed{seed}.qasm", qubit_count, operations)
+                if seed == FIGURE_SEED and qubit_count in FIGURE_QUBITS:
+                    write_figure(name, qubit_count, operations)
 
 
 if __name__ == "__main__":
