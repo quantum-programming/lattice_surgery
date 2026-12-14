@@ -11,14 +11,41 @@
   ],
   "variation": "MQT input-generation seed. Compiler search seeds remain fixed.",
   "commits": {
-    "this_work": "6bc7052356e9ddc7dbd25fb7e028110c4f01d935",
+    "this_work": "0cc349380868dc39f8767f660899fc386101c87c",
     "topols": "19d1e1eb2ea4771596cd2e8f760147338fe3f75c",
     "tqec": "8c352c0d605c90ca7eb877e02c777198407875e3"
   },
   "this_work_source_sha256": "607b5fabe7bd2b766218585184c412381df1d4d3541b683d7333db96582bf383",
   "configuration": {
+    "experiments": [
+      [
+        8,
+        32,
+        3
+      ],
+      [
+        16,
+        64,
+        4
+      ],
+      [
+        32,
+        128,
+        6
+      ]
+    ],
     "this_work": "one layer, SA seed 1, 1,000,000 iterations, MSF and outer ring removed before scheduling, Double look-ahead, CareKinkParity",
-    "topols": "three qubits per row (-l 3), Python engine, upstream defaults (block 10, ZX and direction optimization, seed 0, five internal seeds)"
+    "topols": {
+      "block_size_max": 20,
+      "zx_opt": 1,
+      "dir_opt": 1,
+      "random_seed": 0,
+      "seed_step": 2,
+      "time_bound": 2,
+      "iter_num": 1000,
+      "backtrack": 1,
+      "engine": "python"
+    }
   },
   "inputs": {
     "mqt_max_parallel-seed41": "de2470d091ba7f1f899e5d429e09ac1ac7215e9167029165bb6343a02a614f8e",
@@ -36,7 +63,39 @@
     "mqt_min_parallel-seed45": "e98ebceb168d35ca819d8e195bd4e9c5fdea50671ce5dd7b9bb7cf2c2d7598b5",
     "mqt_min_parallel-seed46": "98d8dc4c67ec0427d52e73db239effa444a06ec7f4dfa1c6320be82a295372ab",
     "mqt_min_parallel-seed47": "bc45bca6bb66730fbbccd9d1c0952897fb626a2f57d39d246f55290014729219",
-    "mqt_min_parallel-seed48": "c06c4d920f6d090e94dd1a7320f1a493f20cc633fff820a6ea2882b537b9a046"
+    "mqt_min_parallel-seed48": "c06c4d920f6d090e94dd1a7320f1a493f20cc633fff820a6ea2882b537b9a046",
+    "mqt_max_parallel-q16-g64-seed41": "015b1268d946d384ffc64111c3e6b9519db2e07183b33e6d67909dee680889e5",
+    "mqt_max_parallel-q16-g64-seed42": "54f3306358a6a4f5365631b307ca326749575d8593eb2b57818a3ef811a1d7bb",
+    "mqt_max_parallel-q16-g64-seed43": "f01a19c6a40e0d72c74052ec67bf363ae5a8f08e9fc27c377ab9a45d7c15cdf5",
+    "mqt_max_parallel-q16-g64-seed44": "00431d3849b6e5df107afb98a5569c536e3b5e685b0733dceb0d4d26bb5d32bf",
+    "mqt_max_parallel-q16-g64-seed45": "b597c2f8a09ca04a66f444f7b0bf8f6f39ac2faabd426221526ad38ddd7121f3",
+    "mqt_max_parallel-q16-g64-seed46": "c7b1309222a53402e615b3a1262cee6c1d91bc8c8e695e95dee6a5603a8dad50",
+    "mqt_max_parallel-q16-g64-seed47": "f44e074e45a093f92ee3d267a589f3f3334b31c5a31a17c7abf28f3808580e99",
+    "mqt_max_parallel-q16-g64-seed48": "a809c6882306f7f15cc93851c3a811557142d02cbd78f1f45b9c16ad932bb032",
+    "mqt_min_parallel-q16-g64-seed41": "18cba858a5d09680983f92f9c444bee96d5c2bfb6b5bbe9c0de52f0cc8a09130",
+    "mqt_min_parallel-q16-g64-seed42": "6d4cfe017433b0df37a34b5e8177bed15260df6bb873cb02e56784f53ac8a5fb",
+    "mqt_min_parallel-q16-g64-seed43": "56159cd39131f6a497bf0cdaca3a7db7f591b1fbb67ddc10e391976c891b7689",
+    "mqt_min_parallel-q16-g64-seed44": "feb9878f7a15151d7988e5501db6c230704684597e44585434f04ba2ef3a2975",
+    "mqt_min_parallel-q16-g64-seed45": "70c6ec564628530cfbf6084a64e7b6b34994c364da79708d85451d03876b23ca",
+    "mqt_min_parallel-q16-g64-seed46": "0961c5002aab84f168c3ab90faf91c3758bfb6dc21981a5fc26d545002515ddd",
+    "mqt_min_parallel-q16-g64-seed47": "d105b5301dc8433fa0c8997d24487a67af7450e5b6f3c8a9fc2df822158375d4",
+    "mqt_min_parallel-q16-g64-seed48": "d6bcb110f89dfc31892ba8208a217137d864c7caeb964a0ce73bd2eb002e3c25",
+    "mqt_max_parallel-q32-g128-seed41": "d7f45669a7c8aa979ee7d0531e92d53cc29f9c919e8169ff6fdfdc28fd614ba3",
+    "mqt_max_parallel-q32-g128-seed42": "3dd6d0254a48c03476063da41d0b93d27df57a0aaa8fea0b5fba02d091957ef5",
+    "mqt_max_parallel-q32-g128-seed43": "eef5297bd9b696a4b6deb8aba65f0e822d898ee2219f2d3f6e9b53b029568a10",
+    "mqt_max_parallel-q32-g128-seed44": "5ff7bc73a098f033c8e83cfcbcd3055b9dd94ebe8cd348508c8b140bb3533bd1",
+    "mqt_max_parallel-q32-g128-seed45": "d5ed4f7f7f13efaeb34e59ad030823f202c2c183bdc8beaa264dc642c706bf63",
+    "mqt_max_parallel-q32-g128-seed46": "69c76b4b8697149754f643d5c631fa21f96560c935b7daa84a6e5dbb00998759",
+    "mqt_max_parallel-q32-g128-seed47": "8d6dd280805527528a91fa2ff6af1dd40e1fdda4d6aae3f4234ca5e1251116a4",
+    "mqt_max_parallel-q32-g128-seed48": "049452eecd767daba7c082cdc9298ec77f8411e1c630700c5ae1dea00ede4a33",
+    "mqt_min_parallel-q32-g128-seed41": "5b25ce7814ca3d9000256d15b4df7fe2affcb3042ccfef56292a1f5b00a22b5f",
+    "mqt_min_parallel-q32-g128-seed42": "a1ddccfe6811712f9933d6835291e52ae81f44c7c91f2e97476c4ede39532417",
+    "mqt_min_parallel-q32-g128-seed43": "95ad066a3263861c598fb7d5f71841dcacd581e57155a06242e1cdd15f116504",
+    "mqt_min_parallel-q32-g128-seed44": "5cdf63b340e23937013c305969016e84d336c2a9457f44146308a8cd5987f911",
+    "mqt_min_parallel-q32-g128-seed45": "f5921c4f64d82c677f042923a67ce9883a238db9175d2147f54f2e799f551fac",
+    "mqt_min_parallel-q32-g128-seed46": "8422114aa46e286ff5702532704642fdc89609f4f6d14220fb0635622ae8281f",
+    "mqt_min_parallel-q32-g128-seed47": "104bf9f341de4b7edeb80082fdd1efc1f5f385547dd3472ef277524b869da05e",
+    "mqt_min_parallel-q32-g128-seed48": "2eb190d516344b66e3445e30234a9e9da633e85262c9ec6d5f932e4111fe16ff"
   },
   "rows": [
     {
@@ -57,27 +116,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 41,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.12914160099990113,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 20,
-      "spatial_footprint": 49,
-      "compilation_seconds": 128.71396899223328,
-      "tqec": {
-        "occupied_volume": 490.0,
-        "bounding_box": [
-          7,
-          7,
-          21
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 41,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.07697595400031787
     },
     {
       "total_execution_time": 13,
@@ -97,27 +144,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 42,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.14041692799992234,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 19,
-      "spatial_footprint": 49,
-      "compilation_seconds": 163.4709267616272,
-      "tqec": {
-        "occupied_volume": 524.0,
-        "bounding_box": [
-          7,
-          7,
-          20
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 42,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.07801268899993374
     },
     {
       "total_execution_time": 11,
@@ -137,27 +172,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 43,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.14249836099997992,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 25,
-      "spatial_footprint": 49,
-      "compilation_seconds": 74.14084577560425,
-      "tqec": {
-        "occupied_volume": 478.0,
-        "bounding_box": [
-          7,
-          7,
-          26
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 43,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.08709901999964131
     },
     {
       "total_execution_time": 11,
@@ -177,27 +200,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 44,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.14364769099984187,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 24,
-      "spatial_footprint": 49,
-      "compilation_seconds": 108.99849247932434,
-      "tqec": {
-        "occupied_volume": 523.0,
-        "bounding_box": [
-          7,
-          7,
-          25
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 44,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.07574662899969553
     },
     {
       "total_execution_time": 11,
@@ -217,27 +228,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 45,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.11771359099975598,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 19,
-      "spatial_footprint": 49,
-      "compilation_seconds": 143.70002484321594,
-      "tqec": {
-        "occupied_volume": 437.0,
-        "bounding_box": [
-          7,
-          7,
-          20
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 45,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.07156099000030736
     },
     {
       "total_execution_time": 11,
@@ -257,27 +256,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 46,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.12797721199967782,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 28,
-      "spatial_footprint": 49,
-      "compilation_seconds": 200.54534125328064,
-      "tqec": {
-        "occupied_volume": 584.0,
-        "bounding_box": [
-          7,
-          7,
-          29
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 46,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.0773886360002507
     },
     {
       "total_execution_time": 12,
@@ -297,27 +284,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 47,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.13915211399989857,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 18,
-      "spatial_footprint": 49,
-      "compilation_seconds": 78.0639865398407,
-      "tqec": {
-        "occupied_volume": 471.0,
-        "bounding_box": [
-          7,
-          7,
-          19
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 47,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.07929816500018205
     },
     {
       "total_execution_time": 10,
@@ -337,27 +312,15 @@
         ]
       },
       "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
       "seed": 48,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.1262459609997677,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 25,
-      "spatial_footprint": 49,
-      "compilation_seconds": 137.060471534729,
-      "tqec": {
-        "occupied_volume": 494.0,
-        "bounding_box": [
-          7,
-          7,
-          26
-        ]
-      },
-      "benchmark": "mqt_max_parallel",
-      "seed": 48,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.07129799899985301
     },
     {
       "total_execution_time": 14,
@@ -377,27 +340,15 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 41,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.10950285900025847,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 19,
-      "spatial_footprint": 49,
-      "compilation_seconds": 83.36647057533264,
-      "tqec": {
-        "occupied_volume": 430.0,
-        "bounding_box": [
-          7,
-          7,
-          20
-        ]
-      },
-      "benchmark": "mqt_min_parallel",
-      "seed": 41,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.06944526100005532
     },
     {
       "total_execution_time": 15,
@@ -417,27 +368,15 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 42,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.12340964600025472,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 18,
-      "spatial_footprint": 49,
-      "compilation_seconds": 87.47441172599792,
-      "tqec": {
-        "occupied_volume": 448.0,
-        "bounding_box": [
-          7,
-          7,
-          19
-        ]
-      },
-      "benchmark": "mqt_min_parallel",
-      "seed": 42,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.06494345099963539
     },
     {
       "total_execution_time": 16,
@@ -457,27 +396,15 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 43,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 16,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.12159197800065158,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 21,
-      "spatial_footprint": 49,
-      "compilation_seconds": 104.0397777557373,
-      "tqec": {
-        "occupied_volume": 392.0,
-        "bounding_box": [
-          7,
-          7,
-          22
-        ]
-      },
-      "benchmark": "mqt_min_parallel",
-      "seed": 43,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.06888738899988311
     },
     {
       "total_execution_time": 14,
@@ -497,27 +424,15 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 44,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.13519856099992467,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 27,
-      "spatial_footprint": 49,
-      "compilation_seconds": 108.93028855323792,
-      "tqec": {
-        "occupied_volume": 536.0,
-        "bounding_box": [
-          7,
-          7,
-          28
-        ]
-      },
-      "benchmark": "mqt_min_parallel",
-      "seed": 44,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.0701141340000504
     },
     {
       "total_execution_time": 14,
@@ -537,27 +452,15 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 45,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.1201003039996067,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 26,
-      "spatial_footprint": 49,
-      "compilation_seconds": 141.03418278694153,
-      "tqec": {
-        "occupied_volume": 534.0,
-        "bounding_box": [
-          7,
-          7,
-          27
-        ]
-      },
-      "benchmark": "mqt_min_parallel",
-      "seed": 45,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.0705097449999812
     },
     {
       "total_execution_time": 13,
@@ -577,27 +480,15 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 46,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.11364766499991674,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 21,
-      "spatial_footprint": 49,
-      "compilation_seconds": 154.44465708732605,
-      "tqec": {
-        "occupied_volume": 480.0,
-        "bounding_box": [
-          7,
-          7,
-          22
-        ]
-      },
-      "benchmark": "mqt_min_parallel",
-      "seed": 46,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.06926787100019283
     },
     {
       "total_execution_time": 13,
@@ -617,27 +508,15 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 47,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 13,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.11250070500045695,
-      "status": "passed"
-    },
-    {
-      "total_execution_time": 21,
-      "spatial_footprint": 49,
-      "compilation_seconds": 192.97820329666138,
-      "tqec": {
-        "occupied_volume": 510.0,
-        "bounding_box": [
-          7,
-          7,
-          22
-        ]
-      },
-      "benchmark": "mqt_min_parallel",
-      "seed": 47,
-      "tool": "topols",
-      "status": "passed"
+      "compilation_seconds": 0.06825162599989198
     },
     {
       "total_execution_time": 13,
@@ -657,27 +536,2543 @@
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 48,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
       "tool": "this_work",
-      "compilation_seconds": 0.14480545399965195,
-      "status": "passed"
+      "compilation_seconds": 0.07206855300000825
+    },
+    {
+      "total_execution_time": 13,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 589,
+      "tqec": {
+        "occupied_volume": 589.0,
+        "bounding_box": [
+          9,
+          9,
+          15
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 41,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.0936742899998535
+    },
+    {
+      "total_execution_time": 13,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 628,
+      "tqec": {
+        "occupied_volume": 628.0,
+        "bounding_box": [
+          9,
+          9,
+          15
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 42,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09302870600004098
+    },
+    {
+      "total_execution_time": 13,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 612,
+      "tqec": {
+        "occupied_volume": 612.0,
+        "bounding_box": [
+          9,
+          9,
+          15
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 43,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09372613000005003
+    },
+    {
+      "total_execution_time": 13,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 653,
+      "tqec": {
+        "occupied_volume": 653.0,
+        "bounding_box": [
+          9,
+          9,
+          15
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 44,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09709829499979605
+    },
+    {
+      "total_execution_time": 12,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 610,
+      "tqec": {
+        "occupied_volume": 610.0,
+        "bounding_box": [
+          9,
+          9,
+          14
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 45,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09330986800023311
+    },
+    {
+      "total_execution_time": 13,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 667,
+      "tqec": {
+        "occupied_volume": 667.0,
+        "bounding_box": [
+          9,
+          9,
+          15
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 46,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09584222900002715
+    },
+    {
+      "total_execution_time": 13,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 619,
+      "tqec": {
+        "occupied_volume": 619.0,
+        "bounding_box": [
+          9,
+          9,
+          15
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 47,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09350454900004479
+    },
+    {
+      "total_execution_time": 12,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 593,
+      "tqec": {
+        "occupied_volume": 593.0,
+        "bounding_box": [
+          9,
+          9,
+          14
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 48,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.0979522390002785
     },
     {
       "total_execution_time": 18,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 655,
+      "tqec": {
+        "occupied_volume": 655.0,
+        "bounding_box": [
+          9,
+          9,
+          20
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 41,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 26,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08876517699991382
+    },
+    {
+      "total_execution_time": 18,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 664,
+      "tqec": {
+        "occupied_volume": 664.0,
+        "bounding_box": [
+          9,
+          9,
+          20
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 42,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 21,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08654561699995611
+    },
+    {
+      "total_execution_time": 20,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 683,
+      "tqec": {
+        "occupied_volume": 683.0,
+        "bounding_box": [
+          9,
+          9,
+          22
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 43,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 25,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.085075840999707
+    },
+    {
+      "total_execution_time": 21,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 665,
+      "tqec": {
+        "occupied_volume": 665.0,
+        "bounding_box": [
+          9,
+          9,
+          23
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 44,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 22,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08162465499981408
+    },
+    {
+      "total_execution_time": 16,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 615,
+      "tqec": {
+        "occupied_volume": 615.0,
+        "bounding_box": [
+          9,
+          9,
+          18
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 45,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 19,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08467191899990212
+    },
+    {
+      "total_execution_time": 20,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 638,
+      "tqec": {
+        "occupied_volume": 638.0,
+        "bounding_box": [
+          9,
+          9,
+          22
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 46,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 22,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08540768200009552
+    },
+    {
+      "total_execution_time": 15,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 568,
+      "tqec": {
+        "occupied_volume": 568.0,
+        "bounding_box": [
+          9,
+          9,
+          17
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 47,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 16,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08423836700012544
+    },
+    {
+      "total_execution_time": 18,
+      "width": 9,
+      "height": 9,
+      "allocated_sites": 81,
+      "data_slots": 16,
+      "active_data": 16,
+      "factory_sites": 0,
+      "occupied_volume": 648,
+      "tqec": {
+        "occupied_volume": 648.0,
+        "bounding_box": [
+          9,
+          9,
+          20
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 48,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 22,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08233358799998314
+    },
+    {
+      "total_execution_time": 15,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1514,
+      "tqec": {
+        "occupied_volume": 1514.0,
+        "bounding_box": [
+          13,
+          13,
+          17
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 41,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.10184338600038245
+    },
+    {
+      "total_execution_time": 15,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1599,
+      "tqec": {
+        "occupied_volume": 1599.0,
+        "bounding_box": [
+          13,
+          13,
+          17
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 42,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.10006626799986407
+    },
+    {
+      "total_execution_time": 16,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1696,
+      "tqec": {
+        "occupied_volume": 1696.0,
+        "bounding_box": [
+          13,
+          13,
+          18
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 43,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09805418999985704
+    },
+    {
+      "total_execution_time": 15,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1557,
+      "tqec": {
+        "occupied_volume": 1557.0,
+        "bounding_box": [
+          13,
+          13,
+          17
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 44,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09972549699978117
+    },
+    {
+      "total_execution_time": 15,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1567,
+      "tqec": {
+        "occupied_volume": 1567.0,
+        "bounding_box": [
+          13,
+          13,
+          17
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 45,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09950733599998784
+    },
+    {
+      "total_execution_time": 16,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1692,
+      "tqec": {
+        "occupied_volume": 1692.0,
+        "bounding_box": [
+          13,
+          13,
+          18
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 46,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.09886125299999549
+    },
+    {
+      "total_execution_time": 15,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1512,
+      "tqec": {
+        "occupied_volume": 1512.0,
+        "bounding_box": [
+          13,
+          13,
+          17
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 47,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.10130775399966296
+    },
+    {
+      "total_execution_time": 15,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1574,
+      "tqec": {
+        "occupied_volume": 1574.0,
+        "bounding_box": [
+          13,
+          13,
+          17
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 48,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.1015140340000471
+    },
+    {
+      "total_execution_time": 30,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1714,
+      "tqec": {
+        "occupied_volume": 1714.0,
+        "bounding_box": [
+          13,
+          13,
+          32
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 41,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 44,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.087303430999782
+    },
+    {
+      "total_execution_time": 25,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1667,
+      "tqec": {
+        "occupied_volume": 1667.0,
+        "bounding_box": [
+          13,
+          13,
+          27
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 42,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 31,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08793886300009035
+    },
+    {
+      "total_execution_time": 23,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1540,
+      "tqec": {
+        "occupied_volume": 1540.0,
+        "bounding_box": [
+          13,
+          13,
+          25
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 43,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 37,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08760548300006121
+    },
+    {
+      "total_execution_time": 22,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1455,
+      "tqec": {
+        "occupied_volume": 1455.0,
+        "bounding_box": [
+          13,
+          13,
+          24
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 44,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 27,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08555706299966914
+    },
+    {
+      "total_execution_time": 24,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1597,
+      "tqec": {
+        "occupied_volume": 1597.0,
+        "bounding_box": [
+          13,
+          13,
+          26
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 45,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 34,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08648835699978008
+    },
+    {
+      "total_execution_time": 24,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1558,
+      "tqec": {
+        "occupied_volume": 1558.0,
+        "bounding_box": [
+          13,
+          13,
+          26
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 46,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 32,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08818415399991864
+    },
+    {
+      "total_execution_time": 24,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1523,
+      "tqec": {
+        "occupied_volume": 1523.0,
+        "bounding_box": [
+          13,
+          13,
+          26
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 47,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 28,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08374552499981291
+    },
+    {
+      "total_execution_time": 22,
+      "width": 13,
+      "height": 13,
+      "allocated_sites": 169,
+      "data_slots": 36,
+      "active_data": 32,
+      "factory_sites": 0,
+      "occupied_volume": 1543,
+      "tqec": {
+        "occupied_volume": 1543.0,
+        "bounding_box": [
+          13,
+          13,
+          24
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 48,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 29,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "this_work",
+      "compilation_seconds": 0.08513707099973544
+    },
+    {
+      "total_execution_time": 36,
       "spatial_footprint": 49,
-      "compilation_seconds": 110.39834666252136,
+      "compilation_seconds": 51.76705241203308,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 589.0,
+        "bounding_box": [
+          7,
+          7,
+          37
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 44,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 22,
+      "spatial_footprint": 49,
+      "compilation_seconds": 54.901827812194824,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 526.0,
+        "bounding_box": [
+          7,
+          7,
+          23
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 41,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 23,
+      "spatial_footprint": 49,
+      "compilation_seconds": 54.991127252578735,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 497.0,
+        "bounding_box": [
+          7,
+          7,
+          24
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 42,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 22,
+      "spatial_footprint": 49,
+      "compilation_seconds": 67.06387639045715,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 498.0,
+        "bounding_box": [
+          7,
+          7,
+          23
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 43,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 31,
+      "spatial_footprint": 49,
+      "compilation_seconds": 29.32555079460144,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 562.0,
+        "bounding_box": [
+          7,
+          7,
+          32
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 45,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 27,
+      "spatial_footprint": 49,
+      "compilation_seconds": 19.749911785125732,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 506.0,
+        "bounding_box": [
+          7,
+          7,
+          28
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 48,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 33,
+      "spatial_footprint": 49,
+      "compilation_seconds": 49.78286862373352,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 552.0,
+        "bounding_box": [
+          7,
+          7,
+          34
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 47,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 29,
+      "spatial_footprint": 49,
+      "compilation_seconds": 56.57454824447632,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 506.0,
+        "bounding_box": [
+          7,
+          7,
+          30
+        ]
+      },
+      "benchmark": "mqt_max_parallel",
+      "family": "mqt_max_parallel",
+      "seed": 46,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 8,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 17,
+      "spatial_footprint": 49,
+      "compilation_seconds": 35.994582653045654,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
       "tqec": {
         "occupied_volume": 408.0,
         "bounding_box": [
           7,
           7,
-          19
+          18
         ]
       },
       "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
+      "seed": 41,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 19,
+      "spatial_footprint": 49,
+      "compilation_seconds": 31.86566710472107,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 469.0,
+        "bounding_box": [
+          7,
+          7,
+          20
+        ]
+      },
+      "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
+      "seed": 42,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 23,
+      "spatial_footprint": 49,
+      "compilation_seconds": 47.533350467681885,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 412.0,
+        "bounding_box": [
+          7,
+          7,
+          24
+        ]
+      },
+      "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
+      "seed": 43,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 16,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 22,
+      "spatial_footprint": 49,
+      "compilation_seconds": 35.062174797058105,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 497.0,
+        "bounding_box": [
+          7,
+          7,
+          23
+        ]
+      },
+      "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
+      "seed": 45,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 28,
+      "spatial_footprint": 49,
+      "compilation_seconds": 50.79443025588989,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 534.0,
+        "bounding_box": [
+          7,
+          7,
+          29
+        ]
+      },
+      "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
+      "seed": 44,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 21,
+      "spatial_footprint": 49,
+      "compilation_seconds": 56.36964201927185,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 415.0,
+        "bounding_box": [
+          7,
+          7,
+          22
+        ]
+      },
+      "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
+      "seed": 46,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 22,
+      "spatial_footprint": 49,
+      "compilation_seconds": 43.93328833580017,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 431.0,
+        "bounding_box": [
+          7,
+          7,
+          23
+        ]
+      },
+      "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
       "seed": 48,
-      "tool": "topols",
-      "status": "passed"
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 14,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 26,
+      "spatial_footprint": 49,
+      "compilation_seconds": 54.11221885681152,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 3
+      },
+      "tqec": {
+        "occupied_volume": 555.0,
+        "bounding_box": [
+          7,
+          7,
+          27
+        ]
+      },
+      "benchmark": "mqt_min_parallel",
+      "family": "mqt_min_parallel",
+      "seed": 47,
+      "qubit_count": 8,
+      "cnot_count": 32,
+      "input_cnot_depth": 13,
+      "plane_size": 7,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 76,
+      "spatial_footprint": 81,
+      "compilation_seconds": 69.37483787536621,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1857.0,
+        "bounding_box": [
+          9,
+          9,
+          77
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 41,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 73,
+      "spatial_footprint": 81,
+      "compilation_seconds": 76.32096195220947,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1772.0,
+        "bounding_box": [
+          9,
+          9,
+          74
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 43,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 61,
+      "spatial_footprint": 81,
+      "compilation_seconds": 106.01238942146301,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1720.0,
+        "bounding_box": [
+          9,
+          9,
+          62
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 42,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 69,
+      "spatial_footprint": 81,
+      "compilation_seconds": 63.86144042015076,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1770.0,
+        "bounding_box": [
+          9,
+          9,
+          70
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 45,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 50,
+      "spatial_footprint": 81,
+      "compilation_seconds": 103.19673824310303,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1529.0,
+        "bounding_box": [
+          9,
+          9,
+          51
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 44,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 76,
+      "spatial_footprint": 81,
+      "compilation_seconds": 76.15727019309998,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1866.0,
+        "bounding_box": [
+          9,
+          9,
+          77
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 46,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 58,
+      "spatial_footprint": 81,
+      "compilation_seconds": 57.95592927932739,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1495.0,
+        "bounding_box": [
+          9,
+          9,
+          59
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 48,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 75,
+      "spatial_footprint": 81,
+      "compilation_seconds": 97.99994492530823,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1879.0,
+        "bounding_box": [
+          9,
+          9,
+          76
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "family": "mqt_max_parallel",
+      "seed": 47,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 8,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 25,
+      "spatial_footprint": 81,
+      "compilation_seconds": 61.62069630622864,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 967.0,
+        "bounding_box": [
+          9,
+          9,
+          26
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 43,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 25,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 39,
+      "spatial_footprint": 81,
+      "compilation_seconds": 111.40002417564392,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1360.0,
+        "bounding_box": [
+          9,
+          9,
+          40
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 41,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 26,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 54,
+      "spatial_footprint": 81,
+      "compilation_seconds": 81.35711216926575,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1545.0,
+        "bounding_box": [
+          9,
+          9,
+          55
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 44,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 22,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 45,
+      "spatial_footprint": 81,
+      "compilation_seconds": 126.74560737609863,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1311.0,
+        "bounding_box": [
+          9,
+          9,
+          46
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 42,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 21,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 57,
+      "spatial_footprint": 81,
+      "compilation_seconds": 85.87291836738586,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1507.0,
+        "bounding_box": [
+          9,
+          9,
+          58
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 45,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 19,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 49,
+      "spatial_footprint": 81,
+      "compilation_seconds": 99.18656873703003,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1465.0,
+        "bounding_box": [
+          9,
+          10,
+          50
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 46,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 22,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 59,
+      "spatial_footprint": 81,
+      "compilation_seconds": 103.94302129745483,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1626.0,
+        "bounding_box": [
+          9,
+          9,
+          60
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 47,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 16,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 38,
+      "spatial_footprint": 81,
+      "compilation_seconds": 114.93555641174316,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 4
+      },
+      "tqec": {
+        "occupied_volume": 1358.0,
+        "bounding_box": [
+          9,
+          9,
+          39
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "family": "mqt_min_parallel",
+      "seed": 48,
+      "qubit_count": 16,
+      "cnot_count": 64,
+      "input_cnot_depth": 22,
+      "plane_size": 9,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 116,
+      "spatial_footprint": 169,
+      "compilation_seconds": 304.4541473388672,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 5179.0,
+        "bounding_box": [
+          13,
+          13,
+          117
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 41,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 144,
+      "spatial_footprint": 169,
+      "compilation_seconds": 296.30009627342224,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 6080.0,
+        "bounding_box": [
+          13,
+          13,
+          145
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 42,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 147,
+      "spatial_footprint": 169,
+      "compilation_seconds": 306.09585452079773,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 6135.0,
+        "bounding_box": [
+          13,
+          13,
+          148
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 43,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 147,
+      "spatial_footprint": 169,
+      "compilation_seconds": 306.55567717552185,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 6270.0,
+        "bounding_box": [
+          13,
+          13,
+          148
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 44,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 133,
+      "spatial_footprint": 169,
+      "compilation_seconds": 266.39094376564026,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 5710.0,
+        "bounding_box": [
+          13,
+          13,
+          134
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 46,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 125,
+      "spatial_footprint": 169,
+      "compilation_seconds": 296.62247133255005,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 5456.0,
+        "bounding_box": [
+          13,
+          13,
+          126
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 45,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 148,
+      "spatial_footprint": 169,
+      "compilation_seconds": 287.888299703598,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 6261.0,
+        "bounding_box": [
+          13,
+          13,
+          149
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 47,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 142,
+      "spatial_footprint": 169,
+      "compilation_seconds": 353.6423451900482,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 6033.0,
+        "bounding_box": [
+          13,
+          13,
+          143
+        ]
+      },
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "family": "mqt_max_parallel",
+      "seed": 48,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 8,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 62,
+      "spatial_footprint": 169,
+      "compilation_seconds": 185.15015482902527,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 3569.0,
+        "bounding_box": [
+          13,
+          13,
+          63
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 42,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 31,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 80,
+      "spatial_footprint": 169,
+      "compilation_seconds": 219.17175817489624,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 4124.0,
+        "bounding_box": [
+          13,
+          13,
+          81
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 41,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 44,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 73,
+      "spatial_footprint": 169,
+      "compilation_seconds": 223.11641097068787,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 4072.0,
+        "bounding_box": [
+          13,
+          13,
+          74
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 46,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 32,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 83,
+      "spatial_footprint": 169,
+      "compilation_seconds": 277.3859848976135,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 4331.0,
+        "bounding_box": [
+          13,
+          13,
+          84
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 44,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 27,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 92,
+      "spatial_footprint": 169,
+      "compilation_seconds": 372.67864298820496,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 4447.0,
+        "bounding_box": [
+          13,
+          13,
+          93
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 43,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 37,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 90,
+      "spatial_footprint": 169,
+      "compilation_seconds": 280.0734806060791,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 4545.0,
+        "bounding_box": [
+          13,
+          13,
+          91
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 45,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 34,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 82,
+      "spatial_footprint": 169,
+      "compilation_seconds": 325.3734030723572,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 4209.0,
+        "bounding_box": [
+          13,
+          13,
+          83
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 47,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 28,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
+    },
+    {
+      "total_execution_time": 89,
+      "spatial_footprint": 169,
+      "compilation_seconds": 373.8868570327759,
+      "settings": {
+        "block_size_max": 20,
+        "zx_opt": 1,
+        "dir_opt": 1,
+        "random_seed": 0,
+        "seed_step": 2,
+        "time_bound": 2,
+        "iter_num": 1000,
+        "backtrack": 1,
+        "engine": "python",
+        "qubits_per_row": 6
+      },
+      "tqec": {
+        "occupied_volume": 4626.0,
+        "bounding_box": [
+          13,
+          13,
+          90
+        ]
+      },
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "family": "mqt_min_parallel",
+      "seed": 48,
+      "qubit_count": 32,
+      "cnot_count": 128,
+      "input_cnot_depth": 29,
+      "plane_size": 13,
+      "status": "passed",
+      "tool": "topols"
     }
   ],
   "complete_seeds": [
@@ -709,10 +3104,10 @@
         "max": 13
       },
       "compilation_seconds": {
-        "mean": 0.13334918237484317,
-        "sample_sd": 0.009372323018716704,
-        "min": 0.11771359099975598,
-        "max": 0.14364769099984187
+        "mean": 0.0771725102500227,
+        "sample_sd": 0.004955191047758911,
+        "min": 0.07129799899985301,
+        "max": 0.08709901999964131
       }
     },
     {
@@ -720,22 +3115,22 @@
       "tool": "topols",
       "n": 8,
       "tqec_occupied_volume": {
-        "mean": 500.125,
-        "sample_sd": 44.06306357289029,
-        "min": 437.0,
-        "max": 584.0
+        "mean": 529.5,
+        "sample_sd": 34.36775897760657,
+        "min": 497.0,
+        "max": 589.0
       },
       "total_execution_time": {
-        "mean": 22.25,
-        "sample_sd": 3.6936238496708276,
-        "min": 18,
-        "max": 28
+        "mean": 27.875,
+        "sample_sd": 5.303300858899107,
+        "min": 22,
+        "max": 36
       },
       "compilation_seconds": {
-        "mean": 129.33675727248192,
-        "sample_sd": 42.41172634541613,
-        "min": 74.14084577560425,
-        "max": 200.54534125328064
+        "mean": 48.0195954144001,
+        "sample_sd": 15.573026671019438,
+        "min": 19.749911785125732,
+        "max": 67.06387639045715
       }
     },
     {
@@ -743,22 +3138,22 @@
       "tool": "paired_statistics",
       "n": 8,
       "tqec_occupied_volume_reduction_percent": {
-        "mean": 46.66796191383234,
-        "sample_sd": 5.204415724277322,
-        "min": 39.91507430997877,
-        "max": 53.76712328767124
+        "mean": 49.77545608093763,
+        "sample_sd": 3.975187834953902,
+        "min": 44.57831325301205,
+        "max": 53.8200339558574
       },
       "total_execution_time_reduction_percent": {
-        "mean": 47.23731203007519,
-        "sample_sd": 11.871558440024351,
-        "min": 31.57894736842105,
-        "max": 60.71428571428572
+        "mean": 57.69520898967264,
+        "sample_sd": 9.841003720913484,
+        "min": 43.47826086956522,
+        "max": 69.44444444444444
       },
       "compilation_speedup": {
-        "mean": 984.3016501582313,
-        "sample_sd": 355.29192287197964,
-        "min": 520.2926212997966,
-        "max": 1567.0394605391584
+        "mean": 614.6463931356855,
+        "sample_sd": 175.82767562827843,
+        "min": 277.0051342558218,
+        "max": 769.9728009653074
       }
     },
     {
@@ -778,10 +3173,10 @@
         "max": 16
       },
       "compilation_seconds": {
-        "mean": 0.12259464650009022,
-        "sample_sd": 0.012032105718924881,
-        "min": 0.10950285900025847,
-        "max": 0.14480545399965195
+        "mean": 0.06918600374996231,
+        "sample_sd": 0.002068754276423876,
+        "min": 0.06494345099963539,
+        "max": 0.07206855300000825
       }
     },
     {
@@ -789,22 +3184,22 @@
       "tool": "topols",
       "n": 8,
       "tqec_occupied_volume": {
-        "mean": 467.25,
-        "sample_sd": 56.19290753416179,
-        "min": 392.0,
-        "max": 536.0
+        "mean": 465.125,
+        "sample_sd": 58.082299983975936,
+        "min": 408.0,
+        "max": 555.0
       },
       "total_execution_time": {
-        "mean": 21.375,
-        "sample_sd": 3.420004177106889,
-        "min": 18,
-        "max": 27
+        "mean": 22.25,
+        "sample_sd": 3.5355339059327378,
+        "min": 17,
+        "max": 28
       },
       "compilation_seconds": {
-        "mean": 122.83329230546951,
-        "sample_sd": 37.33986258405494,
-        "min": 83.36647057533264,
-        "max": 192.97820329666138
+        "mean": 44.45816931128502,
+        "sample_sd": 9.284798793858336,
+        "min": 31.86566710472107,
+        "max": 56.36964201927185
       }
     },
     {
@@ -812,22 +3207,298 @@
       "tool": "paired_statistics",
       "n": 8,
       "tqec_occupied_volume_reduction_percent": {
-        "mean": 38.7959262788728,
-        "sample_sd": 7.388976635506319,
-        "min": 28.57142857142857,
-        "max": 51.49253731343284
+        "mean": 38.35573617840681,
+        "sample_sd": 8.62333309126479,
+        "min": 28.433734939759038,
+        "max": 51.31086142322096
       },
       "total_execution_time_reduction_percent": {
-        "mean": 33.13277852751537,
-        "sample_sd": 11.196076022023744,
-        "min": 16.666666666666664,
-        "max": 48.14814814814815
+        "mean": 35.562804797392225,
+        "sample_sd": 12.01379104926082,
+        "min": 17.647058823529417,
+        "max": 50.0
       },
       "compilation_speedup": {
-        "mean": 1017.8133561767313,
-        "sample_sd": 363.5618129370978,
-        "min": 708.8134077122089,
-        "max": 1715.3510575411733
+        "mean": 642.1187466174694,
+        "sample_sd": 131.7810123577131,
+        "min": 490.6679059124834,
+        "max": 813.7920395895368
+      }
+    },
+    {
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "tool": "this_work",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 621.375,
+        "sample_sd": 27.26031914706796,
+        "min": 589.0,
+        "max": 667.0
+      },
+      "total_execution_time": {
+        "mean": 12.75,
+        "sample_sd": 0.4629100498862757,
+        "min": 12,
+        "max": 13
+      },
+      "compilation_seconds": {
+        "mean": 0.09476703825004051,
+        "sample_sd": 0.001918068559005058,
+        "min": 0.09302870600004098,
+        "max": 0.0979522390002785
+      }
+    },
+    {
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "tool": "topols",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 1736.0,
+        "sample_sd": 149.10590675278908,
+        "min": 1495.0,
+        "max": 1879.0
+      },
+      "total_execution_time": {
+        "mean": 67.25,
+        "sample_sd": 9.794313218831192,
+        "min": 50,
+        "max": 76
+      },
+      "compilation_seconds": {
+        "mean": 81.35993903875351,
+        "sample_sd": 18.560810231256617,
+        "min": 57.95592927932739,
+        "max": 106.01238942146301
+      }
+    },
+    {
+      "benchmark": "mqt_max_parallel-q16-g64",
+      "tool": "paired_statistics",
+      "n": 8,
+      "tqec_occupied_volume_reduction_percent": {
+        "mean": 63.96360714338853,
+        "sample_sd": 3.6041288630340405,
+        "min": 57.29234793982996,
+        "max": 68.28217555196554
+      },
+      "total_execution_time_reduction_percent": {
+        "mean": 80.65693578033988,
+        "sample_sd": 3.167296844532699,
+        "min": 74.0,
+        "max": 82.89473684210526
+      },
+      "compilation_speedup": {
+        "mean": 859.5040013069842,
+        "sample_sd": 199.32508958145576,
+        "min": 591.6753906887479,
+        "max": 1139.566419653481
+      }
+    },
+    {
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "tool": "this_work",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 642.0,
+        "sample_sd": 36.0951124510943,
+        "min": 568.0,
+        "max": 683.0
+      },
+      "total_execution_time": {
+        "mean": 18.25,
+        "sample_sd": 2.052872551885702,
+        "min": 15,
+        "max": 21
+      },
+      "compilation_seconds": {
+        "mean": 0.08483285574993715,
+        "sample_sd": 0.002258456407507329,
+        "min": 0.08162465499981408,
+        "max": 0.08876517699991382
+      }
+    },
+    {
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "tool": "topols",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 1392.375,
+        "sample_sd": 202.1611362255367,
+        "min": 967.0,
+        "max": 1626.0
+      },
+      "total_execution_time": {
+        "mean": 45.75,
+        "sample_sd": 11.448643088655903,
+        "min": 25,
+        "max": 59
+      },
+      "compilation_seconds": {
+        "mean": 98.13268810510635,
+        "sample_sd": 20.965195042743492,
+        "min": 61.62069630622864,
+        "max": 126.74560737609863
+      }
+    },
+    {
+      "benchmark": "mqt_min_parallel-q16-g64",
+      "tool": "paired_statistics",
+      "n": 8,
+      "tqec_occupied_volume_reduction_percent": {
+        "mean": 52.56354538724304,
+        "sample_sd": 10.580219064077834,
+        "min": 29.369183040330917,
+        "max": 65.06765067650677
+      },
+      "total_execution_time_reduction_percent": {
+        "mean": 56.65982664023316,
+        "sample_sd": 16.731487592389755,
+        "min": 19.999999999999996,
+        "max": 74.57627118644068
+      },
+      "compilation_speedup": {
+        "mean": 1155.7401979401072,
+        "sample_sd": 239.19479034465888,
+        "min": 724.3031109905909,
+        "max": 1464.4948152159213
+      }
+    },
+    {
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "tool": "this_work",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 1588.875,
+        "sample_sd": 71.1586507139404,
+        "min": 1512.0,
+        "max": 1696.0
+      },
+      "total_execution_time": {
+        "mean": 15.25,
+        "sample_sd": 0.4629100498862757,
+        "min": 15,
+        "max": 16
+      },
+      "compilation_seconds": {
+        "mean": 0.10010996474994727,
+        "sample_sd": 0.0013474439241981792,
+        "min": 0.09805418999985704,
+        "max": 0.10184338600038245
+      }
+    },
+    {
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "tool": "topols",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 5890.5,
+        "sample_sd": 400.87226323178237,
+        "min": 5179.0,
+        "max": 6270.0
+      },
+      "total_execution_time": {
+        "mean": 137.75,
+        "sample_sd": 11.901380472149318,
+        "min": 116,
+        "max": 148
+      },
+      "compilation_seconds": {
+        "mean": 302.2437294125557,
+        "sample_sd": 24.60708762786644,
+        "min": 266.39094376564026,
+        "max": 353.6423451900482
+      }
+    },
+    {
+      "benchmark": "mqt_max_parallel-q32-g128",
+      "tool": "paired_statistics",
+      "n": 8,
+      "tqec_occupied_volume_reduction_percent": {
+        "mean": 72.92472284065815,
+        "sample_sd": 2.049056567131902,
+        "min": 70.3677758318739,
+        "max": 75.85050311451845
+      },
+      "total_execution_time_reduction_percent": {
+        "mean": 88.85440910895373,
+        "sample_sd": 1.0382775090977445,
+        "min": 87.06896551724138,
+        "max": 89.86486486486487
+      },
+      "compilation_speedup": {
+        "mean": 3018.3841963085383,
+        "sample_sd": 230.48010181674206,
+        "min": 2694.594046523489,
+        "max": 3483.6793619085624
+      }
+    },
+    {
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "tool": "this_work",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 1574.625,
+        "sample_sd": 82.73009039728446,
+        "min": 1455.0,
+        "max": 1714.0
+      },
+      "total_execution_time": {
+        "mean": 24.25,
+        "sample_sd": 2.5495097567963922,
+        "min": 22,
+        "max": 30
+      },
+      "compilation_seconds": {
+        "mean": 0.08649499337485622,
+        "sample_sd": 0.0015633329169898614,
+        "min": 0.08374552499981291,
+        "max": 0.08818415399991864
+      }
+    },
+    {
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "tool": "topols",
+      "n": 8,
+      "tqec_occupied_volume": {
+        "mean": 4240.375,
+        "sample_sd": 335.09740055264956,
+        "min": 3569.0,
+        "max": 4626.0
+      },
+      "total_execution_time": {
+        "mean": 81.375,
+        "sample_sd": 9.970492178709849,
+        "min": 62,
+        "max": 92
+      },
+      "compilation_seconds": {
+        "mean": 282.104586571455,
+        "sample_sd": 71.07996857323295,
+        "min": 185.15015482902527,
+        "max": 373.8868570327759
+      }
+    },
+    {
+      "benchmark": "mqt_min_parallel-q32-g128",
+      "tool": "paired_statistics",
+      "n": 8,
+      "tqec_occupied_volume_reduction_percent": {
+        "mean": 62.570927513683834,
+        "sample_sd": 4.625977967425009,
+        "min": 53.292238722331184,
+        "max": 66.64504971897969
+      },
+      "total_execution_time_reduction_percent": {
+        "mean": 69.64257780706214,
+        "sample_sd": 5.937789478935762,
+        "min": 59.67741935483871,
+        "max": 75.2808988764045
+      },
+      "compilation_speedup": {
+        "mean": 3269.665417351328,
+        "sample_sd": 852.4901658889102,
+        "min": 2105.4417638858376,
+        "max": 4391.587033032152
       }
     }
   ]
