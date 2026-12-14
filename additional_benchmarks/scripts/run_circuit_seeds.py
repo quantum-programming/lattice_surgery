@@ -55,13 +55,27 @@ def main() -> None:
         "inputs": {},
         "rows": [],
     }
-    if partial.exists():
-        old = json.loads(partial.read_text())
-        for key in ("configuration", "commits", "this_work_source_sha256", "seeds"):
+    previous = partial if partial.exists() else ROOT / "circuit_seeds.json"
+    if previous.exists():
+        old = json.loads(previous.read_text())
+        # Seed ranges and repository commits may change without changing the
+        # compiler. Check settings, C++ headers and upstream revisions instead.
+        for key in ("configuration", "this_work_source_sha256"):
             if old.get(key) != report[key]:
-                raise ValueError(f"Partial run differs in {key}: {partial}")
-        report["rows"] = old["rows"]
-        report["inputs"] = old["inputs"]
+                raise ValueError(f"Previous run differs in {key}: {previous}")
+        if any(old["commits"][tool] != report["commits"][tool]
+               for tool in ("topols", "tqec")):
+            raise ValueError(f"Previous run has different upstream revisions: {previous}")
+        report["rows"] = [
+            row for row in old["rows"]
+            if row["status"] == "passed" and row["seed"] in SEEDS
+            and (outputs / f"{'ours' if row['tool'] == 'this_work' else 'topols'}-"
+                 f"{row['benchmark']}-seed{row['seed']}.bgraph").is_file()
+        ]
+        report["inputs"] = {
+            name: digest for name, digest in old["inputs"].items()
+            if int(name.rsplit("-seed", 1)[1]) in SEEDS
+        }
 
     executable = work / "ours_cnot"
     subprocess.run([

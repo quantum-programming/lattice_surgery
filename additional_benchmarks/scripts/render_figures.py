@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use("Agg")  # Save images without opening interactive windows.
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
+from matplotlib.transforms import Bbox
 from tqec import BlockGraph
 from topols.export.visualize import visualize
 from comparison_common import FAMILIES, FIGURE_QUBITS, FIGURE_SEED
@@ -116,17 +117,18 @@ def render_family(name: str, temporal_limits: tuple[int, int]) -> None:
         destination = ROOT / "figures" / f"{stem}.pdf"
         uncropped = ROOT / "figures" / f".{stem}-uncropped.pdf"
         try:
-            # A tall 3D projection can place pane corners outside Axes3D's
-            # tight bbox. Include all panes so their upper edges are retained.
+            # Freeze the projected bounds after drawing: Axes3D's automatic
+            # tight crop can omit the left pane in these tall projections.
+            # https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.savefig.html
+            figure.canvas.draw()
+            bounds = Bbox.union([
+                ax.get_tightbbox(figure.canvas.get_renderer()),
+                *(axis.pane.get_window_extent()
+                  for axis in (ax.xaxis, ax.yaxis, ax.zaxis)),
+            ]).transformed(figure.dpi_scale_trans.inverted()).padded(0.08)
             figure.savefig(
                 uncropped,
-                bbox_inches="tight",
-                pad_inches=0.08,
-                bbox_extra_artists=[
-                    ax.xaxis.pane,
-                    ax.yaxis.pane,
-                    ax.zaxis.pane,
-                ],
+                bbox_inches=bounds,
             )
             subprocess.run(
                 [

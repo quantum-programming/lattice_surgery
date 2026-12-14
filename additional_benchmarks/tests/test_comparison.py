@@ -29,7 +29,7 @@ class ComparisonTest(unittest.TestCase):
     def test_saved_circuit_seed_artifacts(self):
         report = json.loads((ROOT / "circuit_seeds.json").read_text())
         hashes = report["inputs"]
-        settings = report["configuration"].get("experiments", [(8, 32, 3)])
+        settings = report["configuration"]["experiments"]
         expected_inputs = {
             f"{benchmark_name(family, qubits, cnots)}-seed{seed}": (qubits, cnots)
             for qubits, cnots, _ in settings
@@ -61,7 +61,7 @@ class ComparisonTest(unittest.TestCase):
 
     def test_circuit_seed_results(self):
         report = json.loads((ROOT / "circuit_seeds.json").read_text())
-        settings = report["configuration"].get("experiments", [(8, 32, 3)])
+        settings = report["configuration"]["experiments"]
         self.assertEqual(len(report["inputs"]), len(settings) * len(FAMILIES) * len(SEEDS))
         self.assertEqual(len(report["rows"]), 2 * len(report["inputs"]))
         complete_seeds, summaries = summarize(report["rows"])
@@ -83,7 +83,7 @@ class ComparisonTest(unittest.TestCase):
 
     def test_summary_keeps_sizes_separate_and_pairs_seeds(self):
         original = json.loads((ROOT / "circuit_seeds.json").read_text())["rows"]
-        # Use one complete size as the source, regardless of the saved report's size.
+        # Scale a copy to detect accidental mixing between circuit sizes.
         source = [row for row in original if row["benchmark"] in FAMILIES]
         larger = deepcopy(source)
         for row in larger:
@@ -111,44 +111,18 @@ class ComparisonTest(unittest.TestCase):
             for row in report["summaries"]
         }
         table = (ROOT / "figures" / "circuit_seeds_comparison.tex").read_text()
-        if "experiments" in report["configuration"]:
-            self.assertIn(r"\begin{tabular}{lrrrrcrr}", table)
-            for row in report["summaries"]:
-                if row["tool"] == "paired_statistics":
-                    continue
-                baseline = summaries[(row["benchmark"], "topols")]
-                self.assertIn(pm_relative(row["total_execution_time"],
-                                          baseline["total_execution_time"]), table)
-                self.assertIn(pm_relative(row["tqec_occupied_volume"],
-                                          baseline["tqec_occupied_volume"]), table)
-            return
-        self.assertIn(r"\begin{tabular}{lcrr}", table)
-        self.assertIn(
-            r"\multicolumn{1}{c}{Circuit} & \multicolumn{1}{c}{Method} & "
-            r"\multicolumn{1}{c}{Total execution time} & "
-            r"\multicolumn{1}{c}{Occupied volume}",
-            table,
-        )
-        for family, label in (("mqt_max_parallel", "Max-parallel"),
-                              ("mqt_min_parallel", "Min-parallel")):
-            baseline = summaries[(family, "topols")]
-            expected_rows = []
-            for tool, method in (("topols", "TopoLS"),
-                                 ("this_work", "Double-slice")):
-                row = summaries[(family, tool)]
-                prefix = (
-                    rf"\multirow{{2}}{{*}}{{{label}}} & "
-                    if tool == "topols" else " & "
-                )
-                expected = (
-                    f"{prefix}{method} & "
-                    f"{pm_relative(row['total_execution_time'], baseline['total_execution_time'])} & "
-                    f"{pm_relative(row['tqec_occupied_volume'], baseline['tqec_occupied_volume'])}"
-                )
-                self.assertIn(expected, table)
-                expected_rows.append(expected)
-            self.assertLess(table.index(expected_rows[0]), table.index(expected_rows[1]))
-        self.assertEqual(table.count(r"\cmidrule(lr){1-4}"), 1)
+        self.assertIn(r"\begin{tabular}{ccclcrr}", table)
+        self.assertNotIn("Input depth", table)
+        self.assertEqual(table.count(r"\multirow{4}"),
+                         3 * len(report["configuration"]["experiments"]))
+        for row in report["summaries"]:
+            if row["tool"] == "paired_statistics":
+                continue
+            baseline = summaries[(row["benchmark"], "topols")]
+            self.assertIn(pm_relative(row["total_execution_time"],
+                                      baseline["total_execution_time"]), table)
+            self.assertIn(pm_relative(row["tqec_occupied_volume"],
+                                      baseline["tqec_occupied_volume"]), table)
 
     def test_ours_tqec_export_for_cnot_path(self):
         circuit = QuantumCircuit(2)

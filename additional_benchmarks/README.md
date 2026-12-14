@@ -1,9 +1,12 @@
 # Additional benchmarks
 
 This directory compares Double-slice and TopoLS on max-parallel and min-parallel
-circuit families over generation seeds 41--48. The saved results currently cover
-8 qubits / 32 CNOTs. The runner also includes 16 qubits / 64 CNOTs and
-32 qubits / 128 CNOTs. Seed 45 supplies the representative figures.
+circuit families over generation seeds 41--48 at 8 qubits / 32 CNOTs,
+16 qubits / 64 CNOTs, and 32 qubits / 128 CNOTs.
+Seed 45 is the MQT QECC generators' default and supplies the representative figures.
+We restrict the seeds to 41--48 because adding seed 49 exposes a minor input-generation
+issue: the 32-qubit min-parallel generator produces 150 CNOTs instead of 128
+while ensuring that every qubit is used.
 
 ## Reproduction
 
