@@ -128,21 +128,30 @@ def main() -> None:
                 })
                 partial.write_text(json.dumps(report, indent=2) + "\n")
 
+        # Checkpoint every successful case before propagating worker failures.
+        failures = []
         for future in as_completed(futures):
             topols_output, metadata = futures[future]
-            future.result()
+            error = future.exception()
+            if error is not None:
+                failures.append(error)
+                print(f"Failed TopoLS: {metadata['benchmark']}, seed {metadata['seed']}: {error}",
+                      file=sys.stderr, flush=True)
+                continue
             topols = json.loads((topols_output / "metrics.json").read_text())
             report["rows"].append({**topols, **metadata, "tool": "topols"})
             partial.write_text(json.dumps(report, indent=2) + "\n")
             print(f"Completed TopoLS: {metadata['benchmark']}, seed {metadata['seed']}", flush=True)
+        if failures:
+            raise failures[0]
 
     destination = ROOT / "circuit_seeds.json"
     destination.write_text(json.dumps(report, indent=2) + "\n")
-    partial.unlink(missing_ok=True)
     subprocess.run([sys.executable, str(ROOT / "scripts" / "analyze_circuit_seeds.py")],
                    cwd=ROOT, check=True)
     subprocess.run([sys.executable, str(ROOT / "scripts" / "render_figures.py")],
                    cwd=ROOT, check=True)
+    partial.unlink(missing_ok=True)
     print(destination, flush=True)
 
 
