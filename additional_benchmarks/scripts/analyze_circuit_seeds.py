@@ -110,7 +110,7 @@ def main() -> None:
         r"    \setlength{\tabcolsep}{4pt}",
         r"    \caption{Results over " + str(len(complete_seeds))
         + r" paired circuit-generation seeds, reported as mean $\pm$ sample standard deviation.",
-        r"    Parenthetical percentages are normalized to the TopoLS mean within each circuit size and family.",
+        r"    Parenthetical percentages are normalized to the TopoLS mean for the same qubit count and circuit type.",
         r"    Total execution time is reported in code beats by each compiler. Occupied volume is measured from the exported TQEC BlockGraph.}",
         r"    \label{tab:topols_circuit_seeds}",
         r"    \begin{tabular}{ccclcrr}",

@@ -135,7 +135,7 @@ def render_family(name: str, temporal_limits: tuple[int, int]) -> None:
                     "pdfcrop",
                     "--hires",
                     "--margins",
-                    "2 12 8 3",
+                    "12 12 8 3",  # Keep the slanted left pane clear of the PDF edge.
                     uncropped,
                     destination,
                 ],
