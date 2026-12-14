@@ -5,11 +5,11 @@ from pathlib import Path
 from statistics import mean, stdev
 from tempfile import TemporaryDirectory
 
-REPEATS = 2
-SELECTS = [0]
+# REPEATS = 2
+# SELECTS = [0]
 
-# REPEATS = 10
-# SELECTS = list(range(7))
+REPEATS = 10
+SELECTS = list(range(7))
 
 LAYOUTS = (("outer", 0), ("inner", 2))
 BODIES = (("two", ""), ("multi", "_multi"))
