@@ -77,11 +77,10 @@ def summarize(rows: list[dict[str, Any]]) -> tuple[list[int], list[dict[str, Any
 
 
 def pm_relative(metric: dict[str, float], baseline: dict[str, float]) -> str:
-    percent = 100 * metric["mean"] / baseline["mean"]
-    percent_padding = r"\phantom{0}" if percent < 100 else ""
+    factor = baseline["mean"] / metric["mean"]
     return (
         f"${metric['mean']:.1f} \\pm {metric['sample_sd']:.1f}"
-        f"\\quad({percent_padding}{percent:.1f}\\%)$"
+        f"\\quad({factor:.1f}\\times)$"
     )
 
 
@@ -109,7 +108,7 @@ def main() -> None:
         r"    \setlength{\tabcolsep}{4pt}",
         r"    \caption{Results over " + str(len(complete_seeds))
         + r" paired circuit-generation seeds, reported as mean $\pm$ sample standard deviation.",
-        r"    Parenthetical percentages are normalized to the TopoLS mean for the same qubit count and circuit type.",
+        r"    Parenthetical factors are the TopoLS mean divided by the corresponding mean for the same qubit count and circuit type.",
         r"    Total execution time is reported in code beats by each compiler. Occupied volume is measured from the exported TQEC BlockGraph.}",
         r"    \label{tab:topols_circuit_seeds}",
         r"    \begin{tabular}{ccclcrr}",

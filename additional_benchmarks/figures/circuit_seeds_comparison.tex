@@ -5,30 +5,30 @@
     \centering
     \setlength{\tabcolsep}{4pt}
     \caption{Results over 8 paired circuit-generation seeds, reported as mean $\pm$ sample standard deviation.
-    Parenthetical percentages are normalized to the TopoLS mean for the same qubit count and circuit type.
+    Parenthetical factors are the TopoLS mean divided by the corresponding mean for the same qubit count and circuit type.
     Total execution time is reported in code beats by each compiler. Occupied volume is measured from the exported TQEC BlockGraph.}
     \label{tab:topols_circuit_seeds}
     \begin{tabular}{ccclcrr}
         \toprule
         Qubits & CNOTs & Plane & \multicolumn{1}{c}{Circuit} & Method & \multicolumn{1}{c}{Total execution time} & \multicolumn{1}{c}{Occupied volume} \\
         \midrule
-        \multirow{4}{*}{8} & \multirow{4}{*}{32} & \multirow{4}{*}{$7 \times 7$} & \multirow{2}{*}{Max-parallel} & TopoLS & $27.9 \pm 5.3\quad(100.0\%)$ & $529.5 \pm 34.4\quad(100.0\%)$ \\
-         & & & & Double-slice & $11.4 \pm 0.9\quad(\phantom{0}40.8\%)$ & $265.1 \pm 15.1\quad(\phantom{0}50.1\%)$ \\
+        \multirow{4}{*}{8} & \multirow{4}{*}{32} & \multirow{4}{*}{$7 \times 7$} & \multirow{2}{*}{Max-parallel} & TopoLS & $27.9 \pm 5.3\quad(1.0\times)$ & $529.5 \pm 34.4\quad(1.0\times)$ \\
+         & & & & Double-slice & $11.4 \pm 0.9\quad(2.5\times)$ & $265.1 \pm 15.1\quad(2.0\times)$ \\
         \cmidrule(lr){4-7}
-         & & & \multirow{2}{*}{Min-parallel} & TopoLS & $22.2 \pm 3.5\quad(100.0\%)$ & $465.1 \pm 58.1\quad(100.0\%)$ \\
-         & & & & Double-slice & $14.0 \pm 1.1\quad(\phantom{0}62.9\%)$ & $282.6 \pm 15.1\quad(\phantom{0}60.8\%)$ \\
+         & & & \multirow{2}{*}{Min-parallel} & TopoLS & $22.2 \pm 3.5\quad(1.0\times)$ & $465.1 \pm 58.1\quad(1.0\times)$ \\
+         & & & & Double-slice & $14.0 \pm 1.1\quad(1.6\times)$ & $282.6 \pm 15.1\quad(1.6\times)$ \\
         \cmidrule(lr){1-7}
-        \multirow{4}{*}{16} & \multirow{4}{*}{64} & \multirow{4}{*}{$9 \times 9$} & \multirow{2}{*}{Max-parallel} & TopoLS & $67.2 \pm 9.8\quad(100.0\%)$ & $1736.0 \pm 149.1\quad(100.0\%)$ \\
-         & & & & Double-slice & $12.8 \pm 0.5\quad(\phantom{0}19.0\%)$ & $621.4 \pm 27.3\quad(\phantom{0}35.8\%)$ \\
+        \multirow{4}{*}{16} & \multirow{4}{*}{64} & \multirow{4}{*}{$9 \times 9$} & \multirow{2}{*}{Max-parallel} & TopoLS & $67.2 \pm 9.8\quad(1.0\times)$ & $1736.0 \pm 149.1\quad(1.0\times)$ \\
+         & & & & Double-slice & $12.8 \pm 0.5\quad(5.3\times)$ & $621.4 \pm 27.3\quad(2.8\times)$ \\
         \cmidrule(lr){4-7}
-         & & & \multirow{2}{*}{Min-parallel} & TopoLS & $45.8 \pm 11.4\quad(100.0\%)$ & $1392.4 \pm 202.2\quad(100.0\%)$ \\
-         & & & & Double-slice & $18.2 \pm 2.1\quad(\phantom{0}39.9\%)$ & $642.0 \pm 36.1\quad(\phantom{0}46.1\%)$ \\
+         & & & \multirow{2}{*}{Min-parallel} & TopoLS & $45.8 \pm 11.4\quad(1.0\times)$ & $1392.4 \pm 202.2\quad(1.0\times)$ \\
+         & & & & Double-slice & $18.2 \pm 2.1\quad(2.5\times)$ & $642.0 \pm 36.1\quad(2.2\times)$ \\
         \cmidrule(lr){1-7}
-        \multirow{4}{*}{32} & \multirow{4}{*}{128} & \multirow{4}{*}{$13 \times 13$} & \multirow{2}{*}{Max-parallel} & TopoLS & $137.8 \pm 11.9\quad(100.0\%)$ & $5890.5 \pm 400.9\quad(100.0\%)$ \\
-         & & & & Double-slice & $15.2 \pm 0.5\quad(\phantom{0}11.1\%)$ & $1588.9 \pm 71.2\quad(\phantom{0}27.0\%)$ \\
+        \multirow{4}{*}{32} & \multirow{4}{*}{128} & \multirow{4}{*}{$13 \times 13$} & \multirow{2}{*}{Max-parallel} & TopoLS & $137.8 \pm 11.9\quad(1.0\times)$ & $5890.5 \pm 400.9\quad(1.0\times)$ \\
+         & & & & Double-slice & $15.2 \pm 0.5\quad(9.0\times)$ & $1588.9 \pm 71.2\quad(3.7\times)$ \\
         \cmidrule(lr){4-7}
-         & & & \multirow{2}{*}{Min-parallel} & TopoLS & $81.4 \pm 10.0\quad(100.0\%)$ & $4240.4 \pm 335.1\quad(100.0\%)$ \\
-         & & & & Double-slice & $24.2 \pm 2.5\quad(\phantom{0}29.8\%)$ & $1574.6 \pm 82.7\quad(\phantom{0}37.1\%)$ \\
+         & & & \multirow{2}{*}{Min-parallel} & TopoLS & $81.4 \pm 10.0\quad(1.0\times)$ & $4240.4 \pm 335.1\quad(1.0\times)$ \\
+         & & & & Double-slice & $24.2 \pm 2.5\quad(3.4\times)$ & $1574.6 \pm 82.7\quad(2.7\times)$ \\
         \bottomrule
     \end{tabular}
 \end{table*}
