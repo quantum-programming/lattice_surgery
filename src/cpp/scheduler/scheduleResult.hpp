@@ -1,5 +1,7 @@
 #pragma once
 
+#include <variant>
+
 #include "../util/problem.hpp"
 
 typedef std::vector<std::vector<std::vector<std::vector<int>>>> vector4D;
@@ -43,9 +45,11 @@ class MultiTimeSliceSurgeryPath : public SurgeryPathBase {
   std::vector<std::pair<int, int>> timing_positions;
 
   MultiTimeSliceSurgeryPath() = default;
-  MultiTimeSliceSurgeryPath(const std::vector<std::pair<int, int>>& tpos)
-      : timing_positions(tpos) {
-    for (auto& tp : tpos) required_time = std::max(required_time, tp.first + 1);
+  MultiTimeSliceSurgeryPath(std::vector<std::pair<int, int>> tpos)
+      : timing_positions(std::move(tpos)) {
+    for (const auto& tp : timing_positions) {
+      required_time = std::max(required_time, tp.first + 1);
+    }
   }
 
   std::vector<SingleTimeSliceSurgeryPath> fragment() const {
@@ -86,6 +90,44 @@ class MultiTimeSliceSurgeryPath : public SurgeryPathBase {
   }
 };
 
+struct MultiTimeSliceSurgeryTree {
+  std::vector<std::pair<int, int>> voxels;  // (code_beat, position)
+  std::vector<std::pair<std::pair<int, int>, std::pair<int, int>>> edges;
+  // In Instruction::targetIds order, with any unplaced factory omitted.
+  std::vector<std::pair<int, int>> leaves;
+
+  std::map<std::pair<int, int>, std::vector<std::pair<int, int>>>
+  make_adjacency() const {
+    std::map<std::pair<int, int>, std::vector<std::pair<int, int>>> neighbors;
+    for (const auto& voxel : voxels) neighbors.try_emplace(voxel);
+    assert(neighbors.size() == voxels.size());
+    for (const auto& [first, second] : edges) {
+      assert(neighbors.count(first) && neighbors.count(second));
+      neighbors.at(first).push_back(second);
+      neighbors.at(second).push_back(first);
+    }
+    return neighbors;
+  }
+};
+
+template <typename VoxelsAt>
+vector4D construct_schedule_lattice(const Problem& prob, int total_time,
+                                    int count, VoxelsAt voxels_at) {
+  vector4D lattice(
+      total_time,
+      std::vector<std::vector<std::vector<int>>>(
+          prob.layer_count, std::vector<std::vector<int>>(
+                                prob.height, std::vector<int>(prob.width, 0))));
+
+  for (int index = 0; index < count; index++) {
+    for (const auto& [timing, position] : voxels_at(index)) {
+      auto [x, y, z] = prob.position_to_xyz(position);
+      lattice[timing][z][y][x] = index + 1;
+    }
+  }
+  return lattice;
+}
+
 // Base class template
 template <typename PathType>
 class ScheduleResultBase {
@@ -106,25 +148,22 @@ class ScheduleResultBase {
   }
 
   int64_t compute_circuit_volume() const {
-    // Initialize with the pillars' volume
-    int64_t circuit_volume = total_time * prob.data_qubits.size();
+    // Data volume
+    int64_t circuit_volume =
+        int64_t(total_time) * int64_t(prob.data_qubits.size());
 
     for (int index = 0; index < int(prob.instructions.size()); index++) {
+      const auto& inst = prob.instructions[index];
       const auto& path = surgery_paths[index];
+      const bool is_magic = (inst.targetIds.front() == -1);
 
-      if (path.length() >= 2) {  // General case
-        // Add routing volume of the ancillary qubits
+      // Bus volume
+      if (path.length() >= 2) {
         circuit_volume += path.length() - 2;
-      } else if (path.length() == 1) {  // Magic ops. when #MSFs are infinite
-        // Consider the MSF volume
-        circuit_volume += 1;
-      } else {  // Paths cannot be empty.
-        assert(false);
       }
-
-      auto gate = prob.instructions[index].gate;
-      if (gate == "MAGIC_MZZ" || gate == "MAGIC_MOVE") {
-        circuit_volume += prob.magic_prep_time;
+      // Magic volume
+      if (is_magic && path.length() >= 2) {
+        circuit_volume += prob.magic_prep_time + 1;
       }
     }
 
@@ -227,21 +266,9 @@ class ScheduleResultBase {
 
   static vector4D _construct_lattice(const Problem& prob, int total_time,
                                      const std::vector<PathType>& paths) {
-    vector4D lattice(total_time,
-                     std::vector<std::vector<std::vector<int>>>(
-                         prob.layer_count,
-                         std::vector<std::vector<int>>(
-                             prob.height, std::vector<int>(prob.width, 0))));
-
-    for (int path_idx = 0; path_idx < int(paths.size()); path_idx++) {
-      const auto& path = paths[path_idx];
-      for (auto&& [timing, position] : path.getTimingPositions()) {
-        auto [x, y, z] = prob.position_to_xyz(position);
-        lattice[timing][z][y][x] = path_idx + 1;
-      }
-    }
-
-    return lattice;
+    return construct_schedule_lattice(
+        prob, total_time, int(paths.size()),
+        [&paths](int index) { return paths[index].getTimingPositions(); });
   }
 };
 
@@ -294,11 +321,84 @@ class MultiTimeSliceScheduleResult
     total_time = single_result.total_time;
   }
 
+  const std::vector<std::pair<int, int>>& voxels_at(size_t index) const {
+    return surgery_paths.at(index).timing_positions;
+  }
+
   vector4D construct_lattice() const override {
     return Base::_construct_lattice(prob, total_time, surgery_paths);
   }
 
   void to_visualizer(std::ostream& os, int maxSz) const override {
     _to_visualizer(os, prob, surgery_paths, maxSz);
+  }
+};
+
+using MultiTimeSliceSurgeryRoute =
+    std::variant<MultiTimeSliceSurgeryPath, MultiTimeSliceSurgeryTree>;
+
+class MultiTimeSliceMultiBodyScheduleResult {
+ public:
+  Problem prob;
+  int total_time = 0;
+  // Routes are indexed by Instruction::instId.
+  std::vector<MultiTimeSliceSurgeryRoute> surgery_routes;
+
+  MultiTimeSliceMultiBodyScheduleResult(
+      const Problem& prob, std::vector<MultiTimeSliceSurgeryRoute> routes)
+      : prob(prob), surgery_routes(std::move(routes)) {
+    for (int index = 0; index < int(surgery_routes.size()); index++) {
+      for (const auto& voxel : voxels_at(index)) {
+        total_time = std::max(total_time, voxel.first + 1);
+      }
+    }
+  }
+
+  const std::vector<std::pair<int, int>>& voxels_at(size_t index) const {
+    const auto& route = surgery_routes.at(index);
+    if (const auto* path = std::get_if<MultiTimeSliceSurgeryPath>(&route)) {
+      return path->timing_positions;
+    } else {
+      return std::get<MultiTimeSliceSurgeryTree>(route).voxels;
+    }
+  }
+
+  vector4D construct_lattice() const {
+    return construct_schedule_lattice(
+        prob, total_time, int(surgery_routes.size()),
+        [this](int index) -> const auto& { return voxels_at(index); });
+  }
+
+  int64_t compute_circuit_volume() const {
+    assert(surgery_routes.size() == prob.instructions.size());
+
+    // Data volume
+    int64_t circuit_volume =
+        int64_t(total_time) * int64_t(prob.data_qubits.size());
+
+    for (int index = 0; index < int(prob.instructions.size()); index++) {
+      const auto& inst = prob.instructions[index];
+      const bool is_magic = (inst.targetIds.front() == -1);
+
+      const int64_t voxel_count = voxels_at(index).size();
+      const int64_t operand_count = inst.targetIds.size();
+      const auto* tree_ptr =
+          std::get_if<MultiTimeSliceSurgeryTree>(&surgery_routes[index]);
+      const int64_t placed_operands =
+          tree_ptr ? int64_t(tree_ptr->leaves.size())
+                   : std::min(voxel_count, operand_count);
+
+      assert(placed_operands <= voxel_count);
+      assert(placed_operands <= operand_count);
+
+      // Bus volume
+      circuit_volume += int64_t(voxel_count - placed_operands);
+
+      // Magic volume
+      if (is_magic && (placed_operands == operand_count)) {
+        circuit_volume += prob.magic_prep_time + 1;
+      }
+    }
+    return circuit_volume;
   }
 };
